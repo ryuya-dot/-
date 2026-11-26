@@ -338,3 +338,42 @@ class Element:
             q = min(1.0, (drawn - acc) / max(part.length, 1e-6))
             part.render(cv, q, boil)
             acc += part.length
+
+
+class Counter:
+    """A number that counts up while the element draws (e.g. 0 → 1,000億円)."""
+
+    def __init__(self, x, y, start, end, size=160, color="red", prefix="", suffix="",
+                 geometric=True, decimals=0, jp=False):
+        self.jp = jp
+        self.x, self.y, self.start, self.end = x, y, start, end
+        self.size, self.color, self.prefix, self.suffix = size, color, prefix, suffix
+        self.geometric = geometric and start > 0 and end > 0
+        self.decimals = decimals
+        self.length = 1500.0
+        self._cache = {}
+
+    def value(self, q):
+        if q >= 1:
+            return self.end
+        if self.geometric:
+            return self.start * (self.end / self.start) ** q
+        return self.start + (self.end - self.start) * q
+
+    def render(self, cv, q, boil):
+        v = self.value(q)
+        txt = f"{self.prefix}{jp_number(v) if self.jp else f'{v:,.{self.decimals}f}'}{self.suffix}"
+        t = self._cache.get(txt)
+        if t is None:
+            if len(self._cache) > 64:
+                self._cache.clear()
+            t = self._cache[txt] = Text(self.x, self.y, txt, self.size, self.color)
+        t.render(cv, 1.0, boil)
+
+
+def jp_number(v):
+    """1234567890 -> '12億' style (rounded), for big-number counters."""
+    for unit, n in (("兆", 1e12), ("億", 1e8), ("万", 1e4)):
+        if v >= n:
+            return f"{v / n:,.0f}{unit}"
+    return f"{v:,.0f}"

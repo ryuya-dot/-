@@ -28,6 +28,34 @@ BGMや効果音を外す場合は `--no-music` / `--no-sfx` を付けます。
 自分の声や VOICEVOX などで作った音声を使う場合は、`01_01.wav`（シーン番号_文番号）の形式で
 フォルダに置き、`--voice-dir そのフォルダ` を付けて実行します。ファイルがない文だけ自動音声になります。
 
+## 1本の台本から YouTube 版と TikTok 版を同時に作る（おすすめ）
+
+`episodes/ep02_newton.py` のように `EPISODE = dict(...)` 形式で書くと、同じ台本から
+YouTube用（1920×1080・2〜3分）と TikTok/ショート用（1080×1920・40〜50秒）を自動でレイアウトして作ります。
+
+```bash
+python make_video.py episodes/ep02_newton.py                  # 両方 → out/ep02_newton_youtube.mp4 / _tiktok.mp4
+python make_video.py episodes/ep02_newton.py --format tiktok  # 片方だけ
+python make_video.py episodes/ep02_newton.py --format tiktok --sheet   # 全シーンの完成形を1枚で確認
+for e in episodes/ep0*.py; do python make_video.py $e; done   # まとめて書き出し
+```
+
+サムネイル（`*_thumb.png`）と、YouTube タイトル・説明文・タグ・TikTok キャプションをまとめた
+`*_meta.txt` も一緒に出力されます。
+
+台本の書き方：
+- 1つの `beat`（場面）に `layout` と、YouTube用ナレーション `yt=[...]`、TikTok用ナレーション `tt=[...]` を書く
+  （片方を省くと、その形式ではその場面を飛ばす）
+- `hook=True` の場面は冒頭の掴み用（テンポが速く、すぐ絵が出る）
+- ナレーションの `【言葉】` は字幕で赤字＋マーカーになる
+- `on="言葉"` を付けると、その言葉を読み上げた瞬間に文字がドンと出る
+- レイアウト：`stamp`（大きな文字）/ `versus`（A＝B）/ `counter`（数字カウントアップ）/ `chart`（上昇・暴落）/
+  `people`（人物と吹き出し）/ `list`（3ステップ）/ `icon_text` / `question`（最後のコメント誘導）
+- アイコン：tulip, house, person, newton, money_bag, coin, coins, dollar, ship, windmill, contract, pizza, pizzas,
+  btc, apple, banknote, printer, bread, laptop, chart_up, chart_down, question, burst
+
+ネタ候補とバズ要素のチェックリストは `TOPICS.md` にあります。
+
 ## TikTok / ショート版（縦型）
 
 ```bash

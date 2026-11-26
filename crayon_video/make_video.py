@@ -40,11 +40,33 @@ def load_audio_file(path):
     return audio._resample(x, sr)
 
 
+def plain(text):
+    """Text without subtitle emphasis markers (for speech)."""
+    return text.replace("【", "").replace("】", "")
+
+
 def _resolve(v, sents):
-    if isinstance(v, tuple):
-        _, i, off = v
-        return sents[i][0] + off
-    return v
+    """Timing specs: number | ("s", i, off) sentence start | ("f", frac) fraction of the speech |
+    ("kw", word, frac) when `word` is spoken (fallback frac) | ("rel", element, delay) after element."""
+    if not isinstance(v, tuple):
+        return v
+    kind = v[0]
+    span0, span1 = sents[0][0], sents[-1][1]
+    if kind == "s":
+        return sents[v[1]][0] + v[2]
+    if kind == "f":
+        return span0 + (span1 - span0) * v[1]
+    if kind == "kw":
+        for a, b, txt in sents:
+            clean = plain(txt)
+            i = clean.find(v[1])
+            if i >= 0:
+                return max(span0, a + (b - a) * i / max(len(clean), 1) - 0.05)
+        return span0 + (span1 - span0) * v[2]
+    if kind == "rel":
+        el = v[1]
+        return el.at + el.dur + v[2]
+    raise ValueError(v)
 
 
 def build_timeline(scenes, voice_opts, voice_dir=None):
@@ -58,7 +80,7 @@ def build_timeline(scenes, voice_opts, voice_dir=None):
         chunks.append(np.zeros(int(lead * SR), np.float32))
         for k, text in enumerate(sc["sentences"]):
             custom = voice_dir and os.path.join(voice_dir, f"{si + 1:02d}_{k + 1:02d}.wav")
-            a = load_audio_file(custom) if custom and os.path.exists(custom) else audio.speak(text, **opts)
+            a = load_audio_file(custom) if custom and os.path.exists(custom) else audio.speak(plain(text), **opts)
             d = len(a) / SR
             sents.append((local, local + d, text))
             chunks.append(a)
@@ -113,7 +135,8 @@ def write_wav(path, x):
 
 
 # ---------------------------------------------------------------- subtitles
-_CFG = dict(sub_size=52, sub_wrap=26, sub_y=None, header=None, header_size=64, header_y=200)
+_CFG = dict(sub_size=52, sub_wrap=26, sub_y=None, header=None, header_size=64, header_y=200,
+            progress=False, badge=None)
 
 
 def configure(ep):
@@ -122,20 +145,36 @@ def configure(ep):
         crayon.set_size(*ep.SIZE)
     sub = getattr(ep, "SUBTITLE", {})
     _CFG.update(sub_size=sub.get("size", 52), sub_wrap=sub.get("wrap", 26), sub_y=sub.get("y"))
-    _CFG.update(header=getattr(ep, "HEADER", None))
+    _CFG.update(header=getattr(ep, "HEADER", None), progress=getattr(ep, "PROGRESS", False),
+                badge=getattr(ep, "BADGE", None))
+    _G.pop("_header", None)
+    _G.pop("_badge", None)
     _CFG.update(getattr(ep, "HEADER_STYLE", {}))
 
 
-def wrap(text, n=26):
-    lines, cur = [], ""
+def tokens(text):
+    """[(char, emphasised)] with 【】 markers removed."""
+    out, emph = [], False
     for ch in text:
-        cur += ch
-        if len(cur) >= n * 0.6 and ch in "、。？！ " and len(cur) >= n - 4:
+        if ch == "【":
+            emph = True
+        elif ch == "】":
+            emph = False
+        else:
+            out.append((ch, emph))
+    return out
+
+
+def wrap(toks, n=26):
+    lines, cur = [], []
+    for tk in toks:
+        cur.append(tk)
+        if len(cur) >= n - 4 and tk[0] in "、。？！ 」":
             lines.append(cur)
-            cur = ""
+            cur = []
         elif len(cur) >= n + max(2, n // 5):
             lines.append(cur)
-            cur = ""
+            cur = []
     if cur:
         lines.append(cur)
     return lines
@@ -144,22 +183,30 @@ def wrap(text, n=26):
 def draw_subtitle(img, text, progress=0.0):
     size = _CFG["sub_size"]
     f = crayon.font(size)
-    lines = wrap(text, _CFG["sub_wrap"])
+    toks = tokens(text)
+    lines = wrap(toks, _CFG["sub_wrap"])
     if len(lines) > 2:  # long sentence: show two lines at a time, paged by speech progress
         pages = [lines[i:i + 2] for i in range(0, len(lines), 2)]
-        weights = np.cumsum([sum(len(l) for l in pg) for pg in pages]) / len(text)
+        weights = np.cumsum([sum(len(l) for l in pg) for pg in pages]) / len(toks)
         lines = pages[min(int(np.searchsorted(weights, progress, side="right")), len(pages) - 1)]
     lh = int(size * 1.27)
     h = lh * len(lines) + 28
     y0 = crayon.H - h - 26 if _CFG["sub_y"] is None else int(_CFG["sub_y"] - h / 2)
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
-    widths = [f.getbbox(l)[2] for l in lines]
+    widths = [sum(f.getlength(c) for c, _ in l) for l in lines]
     w = max(widths) + 70
     x0 = (crayon.W - w) // 2
-    d.rounded_rectangle([x0, y0, x0 + w, y0 + h], 24, fill=(255, 253, 246, 225))
+    d.rounded_rectangle([x0, y0, x0 + w, y0 + h], 24, fill=(255, 253, 246, 230))
     for i, l in enumerate(lines):
-        d.text(((crayon.W - widths[i]) / 2, y0 + 14 + i * lh), l, font=f, fill=(40, 38, 48, 255))
+        x = (crayon.W - widths[i]) / 2
+        y = y0 + 14 + i * lh
+        for c, emph in l:
+            cw = f.getlength(c)
+            if emph:  # highlighter-pen stripe + red text for keywords
+                d.rectangle([x - 2, y + size * 0.55, x + cw + 2, y + size * 1.08], fill=(255, 214, 80, 200))
+            d.text((x, y), c, font=f, fill=(206, 50, 44, 255) if emph else (40, 38, 48, 255))
+            x += cw
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 
@@ -195,8 +242,8 @@ def camera(img, sc, lt):
 _G = {}
 
 
-def _init(ep_path, timeline):
-    ep = load_episode(ep_path)
+def _init(ep_path, fmt, timeline):
+    ep = load_episode(ep_path, fmt)
     configure(ep)
     _G["scenes"] = ep.scenes()
     for sc, tl in zip(_G["scenes"], timeline):
@@ -217,7 +264,17 @@ def render_frame(t, scenes=None, subtitles=True):
         if "_header" not in _G:
             _G["_header"] = crayon.Text(crayon.W / 2, _CFG["header_y"], _CFG["header"], _CFG["header_size"], "black")
         _G["_header"].render(cv, 1.0, boil)
+    if _CFG["badge"] and sc.get("header", True):
+        if "_badge" not in _G:
+            _G["_badge"] = crayon.Text(40, 52, _CFG["badge"], 44, "brown", anchor="lm")
+        _G["_badge"].render(cv, 1.0, boil)
     img = camera(cv.to_image(), sc, lt)
+    if _CFG["progress"]:  # retention bar across the top (TikTok / Shorts)
+        total = scenes[-1]["start"] + scenes[-1]["dur"]
+        d = ImageDraw.Draw(img)
+        y = 158
+        d.rounded_rectangle([60, y, crayon.W - 60, y + 16], 8, fill=(230, 222, 205))
+        d.rounded_rectangle([60, y, 60 + (crayon.W - 120) * min(1, t / total), y + 16], 8, fill=(236, 130, 40))
     if subtitles:
         gap = sc.get("gap", GAP)
         cur = next(((a, b, txt) for a, b, txt in sc["sents"] if a - 0.1 <= lt < b + gap), None)
@@ -236,17 +293,30 @@ def _frame_bytes(i):
     return render_frame(i / FPS).tobytes()
 
 
-def load_episode(path):
+def load_episode(path, fmt=None):
     spec = importlib.util.spec_from_file_location("episode", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    if hasattr(mod, "EPISODE"):  # layout-based episode: one script, two formats
+        import layouts
+        return layouts.Adapter(mod.EPISODE, fmt or "youtube")
     return mod
+
+
+def write_meta(ep, path):
+    m = getattr(ep, "META", None)
+    if not m:
+        return
+    with open(path, "w") as f:
+        for k, v in m.items():
+            f.write(f"## {k}\n{v if isinstance(v, str) else ', '.join(v)}\n\n")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
     ap.add_argument("-o", "--out", default=None)
+    ap.add_argument("--format", default="both", help="youtube / tiktok / both (layout-based episodes)")
     ap.add_argument("--voice", default="mei_normal", help="mei_normal / mei_happy")
     ap.add_argument("--speed", type=float, default=0.95, help="narration speed")
     ap.add_argument("--pitch", type=float, default=-1.0, help="narration pitch in semitones")
@@ -255,22 +325,50 @@ def main():
     ap.add_argument("--no-sfx", action="store_true")
     ap.add_argument("--still", type=float, help="render a single frame at this time (s) to PNG")
     ap.add_argument("--scene", type=int, help="render only this scene (1-based)")
+    ap.add_argument("--sheet", action="store_true", help="contact sheet of every scene's last frame (PNG)")
     ap.add_argument("--audio-only", action="store_true")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--no-subs", action="store_true")
     a = ap.parse_args()
+    probe = load_episode(a.episode)
+    if hasattr(probe, "SLUG"):
+        fmts = ["youtube", "tiktok"] if a.format == "both" else [a.format]
+    else:
+        fmts = [None]
+    for fmt in fmts:
+        run(a, fmt)
 
-    ep = load_episode(a.episode)
+
+def run(a, fmt):
+    ep = load_episode(a.episode, fmt)
     configure(ep)
-    name = os.path.splitext(os.path.basename(a.episode))[0]
+    name = getattr(ep, "SLUG", None) or os.path.splitext(os.path.basename(a.episode))[0]
+    if fmt:
+        name = f"{name}_{fmt}"
     out = a.out or os.path.join(HERE, "out", f"{name}.mp4")
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
-    print("narration…")
+    print(f"[{name}] narration…")
     voice_opts = dict(voice=a.voice, speed=a.speed, half_tone=a.pitch)
     scenes, voice = build_timeline(ep.scenes(), voice_opts, a.voice_dir)
     total = len(voice) / SR
     print(f"total length {total:.1f}s")
+
+    if a.sheet:
+        tiles = []
+        for sc in scenes:
+            tiles.append(render_frame(sc["start"] + sc["dur"] - 0.25, scenes, False))
+        tw = 480 if crayon.W > crayon.H else 270
+        th = int(tw * crayon.H / crayon.W)
+        cols = 4 if crayon.W > crayon.H else 6
+        rows = (len(tiles) + cols - 1) // cols
+        sheet = Image.new("RGB", (cols * tw, rows * th), "white")
+        for i, im in enumerate(tiles):
+            sheet.paste(im.resize((tw, th)), ((i % cols) * tw, (i // cols) * th))
+        p = out.replace(".mp4", "_sheet.png")
+        sheet.save(p)
+        print(p)
+        return
 
     if a.still is not None:
         p = out.replace(".mp4", f"_{a.still:.1f}s.png")
@@ -302,10 +400,10 @@ def main():
            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    with mp.Pool(a.workers, initializer=_init, initargs=(a.episode, timeline)) as pool:
+    with mp.Pool(a.workers, initializer=_init, initargs=(a.episode, fmt, timeline)) as pool:
         for k, b in enumerate(pool.imap(_frame_bytes, frames, chunksize=4)):
             ff.stdin.write(b)
-            if k % (FPS * 10) == 0:
+            if k % (FPS * 20) == 0:
                 print(f"  frame {k}/{len(frames)}", flush=True)
     ff.stdin.close()
     ff.wait()
@@ -314,6 +412,8 @@ def main():
         sc = scenes[ep.THUMB_AT[0]]
         render_frame(sc["start"] + _resolve(ep.THUMB_AT[1], sc["sents"]), scenes, False).save(
             out.replace(".mp4", "_thumb.png"))
+    if fmt:
+        write_meta(ep, os.path.join(os.path.dirname(out), f"{ep.SLUG}_meta.txt"))
     print("done:", out)
 
 

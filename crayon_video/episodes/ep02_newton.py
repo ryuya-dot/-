@@ -1,0 +1,71 @@
+"""お金の歴史 #2 — 天才ニュートンが株で大損した話（南海泡沫事件, 1720）"""
+
+NEWTON = ("newton", {})
+NEWTON_SAD = ("newton", dict(mood="sad", arms="head"))
+
+EPISODE = dict(
+    slug="ep02_newton",
+    series="お金の歴史", number=2,
+    header_short="天才ニュートンが株で大損",
+    beats=[
+        dict(layout="stamp", hook=True,
+             args=dict(text="大損", icon_=NEWTON_SAD, sub="天才ニュートン、株で…", on="大損"),
+             yt=["天才ニュートンが、株で【大損】した話。", "しかも本当にヤバいのは、その負け方なんです。"],
+             tt=["天才ニュートンが、株で【大損】した話。", "ヤバいのは、その負け方です。"]),
+        dict(layout="icon_text", music="main",
+             args=dict(icons=[NEWTON, "apple"], text="1720年 イギリス", sub="リンゴで重力の人"),
+             yt=["アイザック・ニュートン。リンゴが落ちるのを見て、【重力】に気づいたと言われる、天才科学者です。",
+                 "そんな彼が、1720年のイギリスで、ある会社の株を買いました。"],
+             tt=["リンゴで【重力】に気づいた天才、ニュートン。", "1720年、彼はある会社の株を買います。"]),
+        dict(layout="versus",
+             args=dict(a="ship", bb=("money_bag", dict(label="？")), a_label="夢の話", b_label="実は…",
+                       sign="≠", on="ほとんど"),
+             yt=["それが、南海会社。南の海との貿易で、【大もうけ】できると言われていた会社です。",
+                 "でも実際には、ほとんどもうかっていませんでした。広がっていたのは、夢のような話だけ。"],
+             tt=["南の海で大もうけ、という【夢の話】が広がった南海会社。", "でも実は、ほとんどもうかっていませんでした。"]),
+        dict(layout="chart", music="build",
+             args=dict(kind="up", label="株価", note="約8倍!", note_on="8倍"),
+             yt=["それでも株の値段は、半年ほどで【約8倍】に。", "ニュートンは早めに売って、しっかり【もうけ】ました。ここまでは、さすが天才です。"],
+             tt=["株価は半年で【約8倍】に。", "ニュートンは早めに売って、もうけました。"]),
+        dict(layout="people", music="build",
+             args=dict(persons=[dict(shirt="blue", mood="greedy", arms="up"), dict(shirt="orange", mood="greedy", arms="up"),
+                                ("newton", dict(mood="sad"))],
+                       bubble="くやしい…", speaker=2, bubble_on="くやし", stamp="買い直し!", stamp_on="買い直"),
+             yt=["ところが、売ったあとも、株はどんどん上がり続けます。周りの友達は、みんな大金持ちに。",
+                 "くやしくなったニュートンは、さっきよりずっと高い値段で、また株を【買い直して】しまったんです。"],
+             tt=["でも売ったあとも株は上がり続け、周りはみんな大金持ちに。", "くやしくなったニュートンは、もっと高い値段で【買い直し】ます。"]),
+        dict(layout="chart", music="tense",
+             args=dict(kind="crash", label="株価", note="大暴落", note_on="崩れ"),
+             yt=["そして、その年の秋。", "株の値段は、あっという間に【崩れ落ちました】。"],
+             tt=["そしてその秋、株価は一気に【崩れ落ちました】。"]),
+        dict(layout="counter", music="tense",
+             args=dict(start=1, end=20000, label="ニュートンが失ったお金", unit="ポンド", icon_=NEWTON_SAD),
+             yt=["ニュートンが失ったお金は、【2万ポンド】と言われています。", "今のお金にすると、【数億円】ともいわれる大金です。"],
+             tt=["失ったのは【2万ポンド】。今なら【数億円】ともいわれます。"]),
+        dict(layout="stamp", music="reflect",
+             args=dict(text="人の狂気は\n計算できない", icon_=NEWTON_SAD, color="black", sub="と言ったとか…", on="狂気"),
+             yt=["彼は、こう言ったと伝えられています。", "「天体の動きは計算できるが、人々の【狂気】は計算できない」"],
+             tt=["「天体の動きは計算できても、人の【狂気】は計算できない」と言ったとか。"]),
+        dict(layout="list", music="reflect",
+             args=dict(items=[(NEWTON, "天才でも"), (("person", dict(mood="greedy", shirt="orange")), "まわりを見て"),
+                              ("chart_up", "あせって買う")]),
+             yt=["頭がいいかどうかは、関係ありません。", "みんながもうかっているのを見ると、人は【あせって】しまう。", "これが、バブルのこわさです。"],
+             tt=["頭の良さは関係ない。人はまわりがもうかると【あせる】んです。"]),
+        dict(layout="question", music="reflect", tail=3.0,
+             args=dict(text="あなたなら\nがまんできる？", sub="コメントで教えて"),
+             yt=["あなたなら、売ったあとに上がり続ける株を見て、がまんできますか？",
+                 "答えは【コメント】で教えてください。次回もお金の歴史を、クレヨンで描いていきます。"],
+             tt=["あなたなら、がまんできる？【コメント】で教えて！"]),
+    ],
+    meta=dict(
+        youtube_title="天才ニュートンが株で大損した話【5歳でもわかる お金の歴史 #2】",
+        shorts_title="天才ニュートンが株で大損した理由 #shorts #お金の勉強",
+        description=("万有引力のニュートンも、バブルには勝てなかった。1720年イギリスの「南海泡沫事件」を、"
+                     "クレヨンで5歳でもわかるように解説します。\n\n"
+                     "※金額や名言には諸説あります。\n\n"
+                     "音声：HTS Voice \"Mei\"（Copyright (c) 2009-2013 Nagoya Institute of Technology, CC BY 3.0）\n"
+                     "フォント：Yomogi（SIL OFL 1.1）\n\n#お金の歴史 #バブル #ニュートン #株 #投資"),
+        tags=["お金の歴史", "南海泡沫事件", "ニュートン", "バブル", "株", "投資", "経済", "わかりやすい", "雑学"],
+        tiktok_caption="天才ニュートンでも勝てなかったもの…あなたならがまんできる？ #お金の勉強 #投資 #雑学 #歴史 #バブル",
+    ),
+)

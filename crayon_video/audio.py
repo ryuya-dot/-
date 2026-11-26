@@ -295,6 +295,15 @@ def sfx(kind, seed=0):
         x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, (1.1 - t) * 4) * 0.35
         return (x + 0.8 * np.concatenate([np.zeros(int(0.85 * SR)), sfx("impact", seed)[:len(t) - int(0.85 * SR)]])
                 ).astype(np.float32)
+    if kind == "riser":  # rising tone + ticks while a number counts up
+        t = _t(1.8)
+        f = 220 * 2 ** (t * 1.6)
+        tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.18 * np.minimum(1, t * 3)
+        ticks = np.zeros(len(t), np.float32)
+        for k in range(24):
+            i = int((1 - (1 - k / 24) ** 1.5) * 1.75 * SR)
+            ticks[i:i + 400] += np.sin(2 * np.pi * 2400 * np.arange(400) / SR) * np.exp(-np.arange(400) / 60) * 0.25
+        return (tone + ticks).astype(np.float32)
     if kind == "pop":
         t = _t(0.12)
         f = 500 + 900 * t / 0.12

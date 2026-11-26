@@ -118,10 +118,19 @@ def house(x, y, s=1.0, wall="tan", roof="red"):
     return parts
 
 
-def person(x, y, s=1.0, shirt="blue", mood="smile", arms="down", hat=None):
+def person(x, y, s=1.0, shirt="blue", mood="smile", arms="down", hat=None, wig=False):
     """x, y = feet."""
     hy = y - 300 * s
-    parts = circle(x, hy, 52 * s, "black", "white", 8 * s, seed=int(x) % 97)
+    parts = []
+    if wig:  # 18th-century curly wig (Newton etc.)
+        for k in range(11):
+            a = math.radians(170 + k * 20)
+            r = 62 * s if 190 < 170 + k * 20 < 350 else 66 * s
+            cx_, cy_ = x + r * math.cos(a), hy + r * math.sin(a) + (40 * s if k in (0, 10) else 0)
+            parts += circle(cx_, cy_, 22 * s, "gray", (225, 222, 215), 5 * s, seed=k)
+        for side in (-1, 1):
+            parts += circle(x + side * 66 * s, hy + 70 * s, 22 * s, "gray", (225, 222, 215), 5 * s, seed=20 + side)
+    parts += circle(x, hy, 52 * s, "black", "white", 8 * s, seed=int(x) % 97)
     # eyes
     parts += [Stroke([(x - 18 * s, hy - 12 * s), (x - 18 * s, hy - 2 * s)], "black", 9 * s),
               Stroke([(x + 18 * s, hy - 12 * s), (x + 18 * s, hy - 2 * s)], "black", 9 * s)]
@@ -244,3 +253,91 @@ def crack(x, y, h=300, color="black"):
     for i in range(1, 8):
         pts.append((x + (25 if i % 2 else -25), y + h * i / 7))
     return [Stroke(pts, color, 10)]
+
+
+# ---------------------------------------------------------------- more icons
+def pizza(cx, cy, r):
+    parts = circle(cx, cy, r, "brown", "tan", 9, seed=11)
+    parts += [Stroke(ellipse(cx, cy, r * 0.84, n=48, sweep=2 * math.pi, seed=12)[:-1], "yellow", fill=True)]
+    for k in range(3):
+        a = k * math.pi / 3 + 0.3
+        parts.append(Stroke([(cx - r * math.cos(a), cy - r * math.sin(a)), (cx + r * math.cos(a), cy + r * math.sin(a))],
+                            "brown", 6))
+    for k in range(7):
+        a = k * 2 * math.pi / 7 + 0.5
+        rr = r * (0.5 if k % 2 else 0.62)
+        parts += circle(cx + rr * math.cos(a), cy + rr * math.sin(a), r * 0.12, None, "red", seed=k)
+    return parts
+
+
+def btc(cx, cy, r):
+    parts = circle(cx, cy, r, "brown", "orange", 9, seed=21)
+    parts += [Stroke(ellipse(cx, cy, r * 0.76, seed=22), "yellow", 6)]
+    parts += [Stroke([(cx - r * 0.12, cy - r * 0.62), (cx - r * 0.12, cy + r * 0.62)], "white", 7),
+              Stroke([(cx + r * 0.12, cy - r * 0.62), (cx + r * 0.12, cy + r * 0.62)], "white", 7),
+              Text(cx, cy + r * 0.03, "B", int(r * 1.15), "white")]
+    return parts
+
+
+def apple(cx, cy, r):
+    body = [(cx + r * 0.95 * math.cos(a) * (1 - 0.12 * math.sin(a)), cy + r * 0.9 * math.sin(a))
+            for a in np.linspace(0, 2 * math.pi, 28)[:-1]]
+    parts = poly(body, "black", "red", 8)
+    parts += [Stroke([(cx, cy - r * 0.8), (cx + r * 0.1, cy - r * 1.2)], "brown", 9)]
+    parts += poly([(cx + r * 0.1, cy - r * 1.0), (cx + r * 0.55, cy - r * 1.25), (cx + r * 0.6, cy - r * 0.95)], "green", "lime", 6)
+    return parts
+
+
+def banknote(cx, cy, w, label="100兆", color=(170, 210, 150)):
+    h = w * 0.5
+    parts = rect(cx - w / 2, cy - h / 2, w, h, "green", color, 8)
+    parts += rect(cx - w / 2 + w * 0.06, cy - h / 2 + h * 0.12, w * 0.88, h * 0.76, "green", None, 5)
+    parts += circle(cx + w * 0.26, cy, h * 0.24, "green", None, 6, seed=31)
+    parts.append(Text(cx - w * 0.12, cy, label, int(min(h * 0.36, w * 0.58 / max(len(label), 1) * 1.15)), "green"))
+    return parts
+
+
+def printer(cx, cy, s=1.0, note_label="100兆"):
+    parts = rect(cx - 90 * s, cy - 190 * s, 180 * s, 90 * s, "black", "white", 7 * s)  # paper tray
+    parts += rect(cx - 170 * s, cy - 110 * s, 340 * s, 170 * s, "black", "gray", 9 * s)
+    parts += circle(cx + 120 * s, cy - 60 * s, 14 * s, "black", "green", 5 * s, seed=33)
+    parts += banknote(cx, cy + 100 * s, 260 * s, note_label)
+    return parts
+
+
+def bread(cx, cy, w):
+    h = w * 0.55
+    pts = [(cx - w / 2, cy + h / 2)] + [(cx + (w / 2) * math.cos(a), cy + h / 2 - h * math.sin(a))
+                                        for a in np.linspace(math.pi, 0, 14)] + [(cx + w / 2, cy + h / 2)]
+    parts = poly(pts, "brown", "tan", 9)
+    for k in (-1, 0, 1):
+        parts.append(Stroke([(cx + k * w * 0.22 - w * 0.06, cy - h * 0.05), (cx + k * w * 0.22 + w * 0.08, cy - h * 0.3)],
+                            "brown", 7))
+    return parts
+
+
+def laptop(cx, cy, w):
+    h = w * 0.62
+    parts = rect(cx - w / 2, cy - h, w, h, "black", "sky", 9)
+    parts += poly([(cx - w / 2 - w * 0.08, cy + h * 0.16), (cx - w / 2, cy), (cx + w / 2, cy),
+                   (cx + w / 2 + w * 0.08, cy + h * 0.16)], "black", "gray", 8)
+    return parts
+
+
+def speech_bubble(cx, cy, w, h, text, size, tail=(0, 1), color="black"):
+    tx, ty = cx + tail[0] * w * 0.2, cy + h / 2 + h * 0.35 * tail[1]
+    parts = poly([(cx - w * 0.12, cy + h * 0.4), (tx, ty), (cx + w * 0.05, cy + h * 0.42)], "black", "white", 7)
+    parts += [Stroke(ellipse(cx, cy, w / 2, h / 2, n=56, sweep=2 * math.pi, seed=41)[:-1], "white", fill=True, opacity=1.0),
+              Stroke(ellipse(cx, cy, w / 2, h / 2, seed=42), "black", 8),
+              Text(cx, cy, text, size, color)]
+    return parts
+
+
+def mini_chart(cx, cy, h, up=True):
+    w = h * 1.2
+    x0, y0 = cx - w / 2, cy + h / 2
+    vals = [0.1, 0.2, 0.35, 0.6, 0.95] if up else [0.95, 0.8, 0.5, 0.25, 0.05]
+    pts = [(x0 + 20 + (w - 40) * i / 4, y0 - 20 - (h - 40) * v) for i, v in enumerate(vals)]
+    parts = [Stroke([(x0, y0 - h), (x0, y0), (x0 + w, y0)], "black", 8)]
+    parts += [Stroke(pts, "green" if up else "red", 12)]
+    return parts
