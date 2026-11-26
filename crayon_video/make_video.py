@@ -113,27 +113,45 @@ def write_wav(path, x):
 
 
 # ---------------------------------------------------------------- subtitles
+_CFG = dict(sub_size=52, sub_wrap=26, sub_y=None, header=None, header_size=64, header_y=200)
+
+
+def configure(ep):
+    """Apply per-episode format settings (SIZE, SUBTITLE, HEADER)."""
+    if hasattr(ep, "SIZE"):
+        crayon.set_size(*ep.SIZE)
+    sub = getattr(ep, "SUBTITLE", {})
+    _CFG.update(sub_size=sub.get("size", 52), sub_wrap=sub.get("wrap", 26), sub_y=sub.get("y"))
+    _CFG.update(header=getattr(ep, "HEADER", None))
+    _CFG.update(getattr(ep, "HEADER_STYLE", {}))
+
+
 def wrap(text, n=26):
     lines, cur = [], ""
     for ch in text:
         cur += ch
-        if len(cur) >= n and ch in "、。？！ ":
+        if len(cur) >= n * 0.6 and ch in "、。？！ " and len(cur) >= n - 4:
             lines.append(cur)
             cur = ""
-        elif len(cur) >= n + 6:
+        elif len(cur) >= n + max(2, n // 5):
             lines.append(cur)
             cur = ""
     if cur:
         lines.append(cur)
-    return lines[-2:] if len(lines) > 2 else lines
+    return lines
 
 
-def draw_subtitle(img, text):
-    f = crayon.font(52)
-    lines = wrap(text)
-    lh = 66
+def draw_subtitle(img, text, progress=0.0):
+    size = _CFG["sub_size"]
+    f = crayon.font(size)
+    lines = wrap(text, _CFG["sub_wrap"])
+    if len(lines) > 2:  # long sentence: show two lines at a time, paged by speech progress
+        pages = [lines[i:i + 2] for i in range(0, len(lines), 2)]
+        weights = np.cumsum([sum(len(l) for l in pg) for pg in pages]) / len(text)
+        lines = pages[min(int(np.searchsorted(weights, progress, side="right")), len(pages) - 1)]
+    lh = int(size * 1.27)
     h = lh * len(lines) + 28
-    y0 = crayon.H - h - 26
+    y0 = crayon.H - h - 26 if _CFG["sub_y"] is None else int(_CFG["sub_y"] - h / 2)
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(overlay)
     widths = [f.getbbox(l)[2] for l in lines]
@@ -178,7 +196,9 @@ _G = {}
 
 
 def _init(ep_path, timeline):
-    _G["scenes"] = load_episode(ep_path).scenes()
+    ep = load_episode(ep_path)
+    configure(ep)
+    _G["scenes"] = ep.scenes()
     for sc, tl in zip(_G["scenes"], timeline):
         sc.update(start=tl["start"], dur=tl["dur"], sents=tl["sents"])
         for el, (at, until) in zip(sc["elements"], tl["times"]):
@@ -193,12 +213,17 @@ def render_frame(t, scenes=None, subtitles=True):
     cv = crayon.Canvas()
     for el in sc["elements"]:
         el.render(cv, lt, boil)
+    if _CFG["header"] and sc.get("header", True):
+        if "_header" not in _G:
+            _G["_header"] = crayon.Text(crayon.W / 2, _CFG["header_y"], _CFG["header"], _CFG["header_size"], "black")
+        _G["_header"].render(cv, 1.0, boil)
     img = camera(cv.to_image(), sc, lt)
     if subtitles:
         gap = sc.get("gap", GAP)
-        cur = next((txt for a, b, txt in sc["sents"] if a - 0.1 <= lt < b + gap), None)
+        cur = next(((a, b, txt) for a, b, txt in sc["sents"] if a - 0.1 <= lt < b + gap), None)
         if cur:
-            img = draw_subtitle(img, cur)
+            a0, b0, txt = cur
+            img = draw_subtitle(img, txt, (lt - a0) / max(b0 - a0, 0.1))
     # quick page-turn fade between scenes
     edge = min(lt, sc["dur"] - lt)
     if edge < 0.12 and not sc.get("hard_cut"):
@@ -236,6 +261,7 @@ def main():
     a = ap.parse_args()
 
     ep = load_episode(a.episode)
+    configure(ep)
     name = os.path.splitext(os.path.basename(a.episode))[0]
     out = a.out or os.path.join(HERE, "out", f"{name}.mp4")
     os.makedirs(os.path.dirname(out), exist_ok=True)

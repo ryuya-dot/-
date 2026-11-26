@@ -28,6 +28,15 @@ BGMや効果音を外す場合は `--no-music` / `--no-sfx` を付けます。
 自分の声や VOICEVOX などで作った音声を使う場合は、`01_01.wav`（シーン番号_文番号）の形式で
 フォルダに置き、`--voice-dir そのフォルダ` を付けて実行します。ファイルがない文だけ自動音声になります。
 
+## TikTok / ショート版（縦型）
+
+```bash
+python make_video.py episodes/tulip_mania_short.py   # → out/tulip_mania_short.mp4（1080×1920、約43秒）
+```
+
+エピソードファイルに `SIZE = (1080, 1920)` を書くと縦型になります。`SUBTITLE`（字幕の大きさ・位置）と
+`HEADER`（画面上部にずっと出す一言）も設定できます。アプリのボタンと重ならないよう、絵は y=300〜1300 の範囲に置きます。
+
 ## 新しい回を作る
 
 `episodes/tulip_mania.py` をコピーして `scenes()` を書き換えます。1シーン＝1ページで、

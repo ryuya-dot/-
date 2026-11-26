@@ -67,6 +67,14 @@ def _textures():
     return _TEX
 
 
+def set_size(w, h):
+    """Switch canvas size (e.g. 1080x1920 for TikTok / Shorts). Call before rendering."""
+    global W, H
+    if (w, h) != (W, H):
+        W, H = w, h
+        _TEX.clear()
+
+
 _FONTS = {}
 
 
