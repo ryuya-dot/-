@@ -257,7 +257,7 @@ def build_music(sections, total):
     xf = 0.6
     for i, (st, dur, mood) in enumerate(sections):
         x = music_section(mood, dur + xf, seed=i)
-        t = _t(len(x) / SR)
+        t = np.arange(len(x)) / SR
         fade = np.minimum(1, t / xf) if i else np.minimum(1, t / 0.05)
         fade = fade * np.clip((len(x) / SR - t) / xf, 0, 1)
         _add(out, x * fade, st)

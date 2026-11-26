@@ -176,7 +176,10 @@ def wrap(toks, n=26):
             lines.append(cur)
             cur = []
     if cur:
-        lines.append(cur)
+        if lines and len(cur) <= 3:  # don't leave an orphan like "す。" on its own line
+            lines[-1] = lines[-1] + cur
+        else:
+            lines.append(cur)
     return lines
 
 
