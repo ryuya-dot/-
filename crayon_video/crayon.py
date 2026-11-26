@@ -305,9 +305,16 @@ class Text:
 class Element:
     """A group of strokes that draws itself on between at and at+dur."""
 
-    def __init__(self, parts, at=0.0, dur=1.0, until=None, name=""):
+    def __init__(self, parts, at=0.0, dur=1.0, until=None, name="", sfx=None, scribble=None,
+                 shake=0.0, punch=0.0, flash=0.0):
+        """sfx: sound played when the element starts ("impact", "whoosh", "fall", "pop",
+        "ding", "stamp"). scribble: crayon scratching sound while drawing (default: on
+        when dur >= 0.4). shake / punch / flash: camera shake, zoom punch and white
+        flash strengths triggered at `at` — use them for impact moments."""
         self.parts = [p for p in parts if p is not None]
         self.at, self.dur, self.until, self.name = at, dur, until, name
+        self.sfx, self.shake, self.punch, self.flash = sfx, shake, punch, flash
+        self.scribble = (dur >= 0.4) if scribble is None else scribble
         self.total = sum(p.length for p in self.parts) or 1
 
     def render(self, cv, t, boil):
