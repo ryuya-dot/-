@@ -56,6 +56,16 @@ for e in episodes/ep0*.py; do python make_video.py $e; done   # まとめて書�
 
 ネタ候補とバズ要素のチェックリストは `TOPICS.md` にあります。
 
+### 読み間違いチェック
+
+```bash
+python check_readings.py episodes/ep05_xxx.py            # 全ナレーションの読み（カタカナ）を表示
+python check_readings.py episodes/ep05_xxx.py --flagged  # 要注意の単語を含む行だけ
+```
+
+音声合成がどう読むかを1文ずつ表示し、過去に間違えた単語や読みが複数ある単語（「何で」「〜方」「大事」など）、英字を ⚠ で知らせます。
+間違っていたら台本をひらがなや別の言い方に直して再チェックします。
+
 ### 競合調査ツール
 
 ```bash
