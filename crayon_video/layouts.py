@@ -241,7 +241,7 @@ def L_people(b, persons, bubble=None, bubble_on=None, stamp=None, stamp_on=None,
              for i, p in enumerate(persons)]
     if bubble:
         if b.tall:
-            bx, by, bw, bh = b.cx, b.y0 + b.h * 0.2, b.w * 0.92, b.h * 0.3
+            bx, by, bw, bh = b.cx, b.y0 + b.h * 0.22, b.w * 0.96, b.h * 0.4
             tail = ((xs[speaker] - b.cx) / (bw * 0.2), 1)
         else:
             if n == 1:
