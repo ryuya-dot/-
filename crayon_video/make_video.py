@@ -306,14 +306,28 @@ def load_episode(path, fmt=None):
     return mod
 
 
-def write_meta(ep, path):
+def write_meta(ep, out_dir, fmt):
+    """Write a copy-paste posting guide for one video: <slug>_<fmt>_post.txt"""
     m = getattr(ep, "META", None)
-    if not m:
+    if not m or not fmt:
         return
-    with open(path, "w") as f:
-        for k, v in m.items():
-            f.write(f"## {k}\n{v if isinstance(v, str) else ', '.join(v)}\n\n")
-
+    base = f"{ep.SLUG}_{fmt}"
+    line = "=" * 40
+    if fmt == "youtube":
+        body = [f"この動画　：{base}.mp4（横型・YouTube の普通の動画として投稿）",
+                f"サムネイル：{base}_thumb.png", line,
+                "■ タイトル欄に貼る", m["youtube_title"], "",
+                "■ 説明欄に貼る", m["description"], "",
+                "■ タグ欄に貼る", ", ".join(m["tags"])]
+    else:
+        body = [f"この動画　：{base}.mp4（縦型・TikTok 用）",
+                f"カバー画像：{base}_thumb.png", line,
+                "■ TikTok のキャプション欄に貼る", m["tiktok_caption"], "", line,
+                "（おまけ）同じ縦型動画を YouTube ショートにも上げる場合",
+                "■ タイトル欄に貼る", m["shorts_title"], "",
+                "■ 説明欄に貼る", m["description"]]
+    with open(os.path.join(out_dir, f"{base}_post.txt"), "w") as f:
+        f.write("\n".join(body) + "\n")
 
 def main():
     ap = argparse.ArgumentParser()
@@ -416,7 +430,7 @@ def run(a, fmt):
         render_frame(sc["start"] + _resolve(ep.THUMB_AT[1], sc["sents"]), scenes, False).save(
             out.replace(".mp4", "_thumb.png"))
     if fmt:
-        write_meta(ep, os.path.join(os.path.dirname(out), f"{ep.SLUG}_meta.txt"))
+        write_meta(ep, os.path.dirname(out), fmt)
     print("done:", out)
 
 

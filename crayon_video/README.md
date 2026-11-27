@@ -41,7 +41,7 @@ for e in episodes/ep0*.py; do python make_video.py $e; done   # まとめて書�
 ```
 
 サムネイル（`*_thumb.png`）と、YouTube タイトル・説明文・タグ・TikTok キャプションをまとめた
-`*_meta.txt` も一緒に出力されます。
+投稿用テキスト `*_youtube_post.txt` / `*_tiktok_post.txt`（どの欄に何を貼るか書いてある）も一緒に出力されます。
 
 台本の書き方：
 - 1つの `beat`（場面）に `layout` と、YouTube用ナレーション `yt=[...]`、TikTok用ナレーション `tt=[...]` を書く
