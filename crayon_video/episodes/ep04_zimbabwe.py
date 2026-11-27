@@ -56,6 +56,6 @@ EPISODE = dict(
                      "音声：HTS Voice \"Mei\"（Copyright (c) 2009-2013 Nagoya Institute of Technology, CC BY 3.0）\n"
                      "フォント：Yomogi（SIL OFL 1.1）\n\n#お金の歴史 #インフレ #ジンバブエ #経済"),
         tags=["お金の歴史", "ジンバブエ", "ハイパーインフレ", "インフレ", "100兆ドル札", "経済", "雑学", "わかりやすい"],
-        tiktok_caption="100兆ドル札が紙くずに…あなたなら何でお金を守る？ #お金の勉強 #インフレ #雑学 #経済",
+        tiktok_caption="100兆ドル札が紙くずに…あなたなら何でお金を守る？ #お金の勉強 #インフレ #雑学 #経済\n\n音声：HTS Voice Mei（名古屋工業大学 MMDAgent, CC BY 3.0）",
     ),
 )

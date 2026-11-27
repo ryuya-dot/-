@@ -66,6 +66,6 @@ EPISODE = dict(
                      "音声：HTS Voice \"Mei\"（Copyright (c) 2009-2013 Nagoya Institute of Technology, CC BY 3.0）\n"
                      "フォント：Yomogi（SIL OFL 1.1）\n\n#お金の歴史 #バブル #ニュートン #株 #投資"),
         tags=["お金の歴史", "南海泡沫事件", "ニュートン", "バブル", "株", "投資", "経済", "わかりやすい", "雑学"],
-        tiktok_caption="天才ニュートンでも勝てなかったもの…あなたならがまんできる？ #お金の勉強 #投資 #雑学 #歴史 #バブル",
+        tiktok_caption="天才ニュートンでも勝てなかったもの…あなたならがまんできる？ #お金の勉強 #投資 #雑学 #歴史 #バブル\n\n音声：HTS Voice Mei（名古屋工業大学 MMDAgent, CC BY 3.0）",
     ),
 )
