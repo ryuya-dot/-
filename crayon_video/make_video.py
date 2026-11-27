@@ -318,11 +318,16 @@ def write_meta(ep, out_dir, fmt):
                 f"サムネイル：{base}_thumb.png", line,
                 "■ タイトル欄に貼る", m["youtube_title"], "",
                 "■ 説明欄に貼る", m["description"], "",
-                "■ タグ欄に貼る", ", ".join(m["tags"])]
+                "■ タグ欄に貼る", ", ".join(m["tags"]), "", line,
+                "■ 投稿時の設定",
+                "・視聴者：「いいえ、子ども向けではありません」（大人向けのお金の解説のため）",
+                "・改変または合成されたコンテンツ：現実と見間違える内容ではないので通常「いいえ」（迷ったら「はい」）"]
     else:
         body = [f"この動画　：{base}.mp4（縦型・TikTok 用）",
                 f"カバー画像：{base}_thumb.png", line,
-                "■ TikTok のキャプション欄に貼る", m["tiktok_caption"], "", line,
+                "■ TikTok のキャプション欄に貼る", m["tiktok_caption"], "",
+                "■ 投稿時の設定",
+                "・「AI 生成コンテンツ」ラベルをオンにする（ナレーションが合成音声のため）", "", line,
                 "（おまけ）同じ縦型動画を YouTube ショートにも上げる場合",
                 "■ タイトル欄に貼る", m["shorts_title"], "",
                 "■ 説明欄に貼る", m["description"]]
