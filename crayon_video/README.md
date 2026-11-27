@@ -62,10 +62,12 @@ for e in episodes/ep0*.py; do python make_video.py $e; done   # まとめて書�
 python research_tool.py "お金 雑学" "お金の歴史" "経済 解説 ショート" --period month -n 15
 ```
 
-YouTube で伸びている動画（再生数・長さ・ショートかどうか・URL）を再生数順に一覧します。
-環境に YouTube Data API の鍵（www.googleapis.com 宛て、ヘッダー X-Goog-Api-Key）が登録されていれば公式 API で
-高評価数・コメント数・投稿日まで取得し、なければ YouTube の公開検索ページから読み取ります
-（ショートは投稿日が取れないため、期間で絞り込めません）。
+YouTube で伸びている動画（再生数・高評価・コメント・長さ・投稿日・URL）を再生数順に一覧します。
+**公式の YouTube Data API だけを使います**（無料。環境に www.googleapis.com 宛ての鍵が必要）。
+YouTube・TikTok のページを自動で読み取ることは規約違反なので行いません。鍵がなければ何も取得しません。
+
+**制作ルール（規約・法律・費用）は `RULES.md` を必ず読むこと。**
+
 
 ## TikTok / ショート版（縦型）
 
