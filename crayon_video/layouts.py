@@ -100,6 +100,12 @@ def icon(spec, cx, cy, h):
         return sh.bread(cx, cy, h * 1.2)
     if name == "laptop":
         return sh.laptop(cx, cy + h * 0.35, h * 1.2)
+    if name == "bank":
+        return sh.bank(cx, cy, h * 1.1)
+    if name == "card":
+        return sh.card(cx, cy, h * 1.3, kw.get("color", "blue"))
+    if name == "iron_coins":
+        return sh.coin_pile_label(cx, cy + h * 0.25, 6, h * 0.22, kw.get("label", "鉄"))
     if name == "stone":
         return sh.stone_money(cx, cy, h / 2)
     if name == "stone_sea":  # a stone money disc lying on the sea floor

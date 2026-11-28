@@ -367,3 +367,37 @@ def burger(cx, cy, w):
     for dx in (-0.2, 0, 0.2):
         parts.append(Stroke([(cx + w * dx - 6, cy - h * 0.32), (cx + w * dx + 6, cy - h * 0.3)], "white", 6))
     return parts
+
+
+def bank(cx, cy, w):
+    """A classic bank building with columns."""
+    h = w * 0.8
+    x0, y0 = cx - w / 2, cy + h / 2
+    parts = poly([(x0 - w * 0.06, y0 - h * 0.62), (cx, y0 - h), (x0 + w * 1.06, y0 - h * 0.62)], "black", "tan", 8)
+    parts += rect(x0, y0 - h * 0.62, w, h * 0.08, "black", "white", 7)
+    for k in range(4):
+        px = x0 + w * (0.12 + k * 0.25)
+        parts += rect(px - w * 0.05, y0 - h * 0.54, w * 0.1, h * 0.44, "black", "white", 6)
+    parts += rect(x0 - w * 0.04, y0 - h * 0.1, w * 1.08, h * 0.1, "black", "gray", 7)
+    parts.append(Text(cx, y0 - h * 0.79, "銀行", int(w * 0.13), "brown"))
+    return parts
+
+
+def card(cx, cy, w, color="blue"):
+    """A plastic payment card."""
+    h = w * 0.63
+    parts = rect(cx - w / 2, cy - h / 2, w, h, "black", color, 8)
+    parts += rect(cx - w * 0.36, cy - h * 0.18, w * 0.18, h * 0.24, "brown", "yellow", 5)
+    parts.append(Stroke([(cx - w * 0.36, cy + h * 0.22), (cx + w * 0.3, cy + h * 0.22)], "white", 8))
+    parts.append(Stroke([(cx - w * 0.36, cy + h * 0.34), (cx + w * 0.05, cy + h * 0.34)], "white", 6))
+    return parts
+
+
+def coin_pile_label(x, y, n=6, r=42, label="鉄"):
+    parts = []
+    for i in range(n):
+        cx = x + ((i % 3) - 1) * r * 1.5 + (i // 3) * r * 0.75
+        cy = y - (i // 3) * r * 1.1
+        parts += circle(cx, cy, r, "black", "gray", 7, seed=i)
+        parts.append(Text(cx, cy + 2, label, int(r * 0.9), "black"))
+    return parts
