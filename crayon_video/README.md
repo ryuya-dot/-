@@ -34,14 +34,14 @@ BGMや効果音を外す場合は `--no-music` / `--no-sfx` を付けます。
 YouTube用（1920×1080・2〜3分）と TikTok/ショート用（1080×1920・40〜50秒）を自動でレイアウトして作ります。
 
 ```bash
-python make_video.py episodes/ep02_newton.py                  # 両方 → out/ep02_newton_youtube.mp4 / _tiktok.mp4
+python make_video.py episodes/ep02_newton.py                  # 両方 → out/ep02_newton_long.mp4（横型ロング） / _short.mp4（縦型ショート）
 python make_video.py episodes/ep02_newton.py --format tiktok  # 片方だけ
 python make_video.py episodes/ep02_newton.py --format tiktok --sheet   # 全シーンの完成形を1枚で確認
 for e in episodes/ep0*.py; do python make_video.py $e; done   # まとめて書き出し
 ```
 
 サムネイル（`*_thumb.png`）と、YouTube タイトル・説明文・タグ・TikTok キャプションをまとめた
-投稿用テキスト `*_youtube_post.txt` / `*_tiktok_post.txt`（どの欄に何を貼るか書いてある）も一緒に出力されます。
+投稿用テキスト `*_long_post.txt` / `*_short_post.txt`（どの欄に何を貼るか書いてある）も一緒に出力されます。
 
 台本の書き方：
 - 1つの `beat`（場面）に `layout` と、YouTube用ナレーション `yt=[...]`、TikTok用ナレーション `tt=[...]` を書く

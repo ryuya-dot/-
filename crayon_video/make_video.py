@@ -306,15 +306,18 @@ def load_episode(path, fmt=None):
     return mod
 
 
+OUT_SUFFIX = {"youtube": "long", "tiktok": "short"}  # file names: <slug>_long.mp4 / <slug>_short.mp4
+
+
 def write_meta(ep, out_dir, fmt):
-    """Write a copy-paste posting guide for one video: <slug>_<fmt>_post.txt"""
+    """Write a copy-paste posting guide for one video: <slug>_long_post.txt / <slug>_short_post.txt"""
     m = getattr(ep, "META", None)
     if not m or not fmt:
         return
-    base = f"{ep.SLUG}_{fmt}"
+    base = f"{ep.SLUG}_{OUT_SUFFIX[fmt]}"
     line = "=" * 40
     if fmt == "youtube":
-        body = [f"この動画　：{base}.mp4（横型・YouTube の普通の動画として投稿）",
+        body = [f"この動画　：{base}.mp4（横型ロング・YouTube の普通の動画として投稿）",
                 f"サムネイル：{base}_thumb.png", line,
                 "■ タイトル欄に貼る", m["youtube_title"], "",
                 "■ 説明欄に貼る", m["description"], "",
@@ -323,22 +326,28 @@ def write_meta(ep, out_dir, fmt):
                 "・視聴者：「いいえ、子ども向けではありません」（大人向けのお金の解説のため）",
                 "・改変または合成されたコンテンツ：現実と見間違える内容ではないので通常「いいえ」（迷ったら「はい」）"]
     else:
-        body = [f"この動画　：{base}.mp4（縦型・TikTok 用）",
+        body = [f"この動画　：{base}.mp4（縦型ショート・TikTok と YouTube ショートの両方に投稿）",
                 f"カバー画像：{base}_thumb.png", line,
-                "■ TikTok のキャプション欄に貼る", m["tiktok_caption"], "",
+                "【1】TikTok に投稿するとき",
+                "■ キャプション欄に貼る", m["tiktok_caption"], "",
                 "■ 投稿時の設定",
                 "・「AI 生成コンテンツ」ラベルをオンにする（ナレーションが合成音声のため）", "", line,
-                "（おまけ）同じ縦型動画を YouTube ショートにも上げる場合",
+                "【2】YouTube ショートに投稿するとき（同じ動画ファイルを使う）",
                 "■ タイトル欄に貼る", m["shorts_title"], "",
-                "■ 説明欄に貼る", m["description"]]
+                "■ 説明欄に貼る", m["description"], "",
+                "■ 投稿時の設定",
+                "・視聴者：「いいえ、子ども向けではありません」",
+                "・改変または合成されたコンテンツ：通常「いいえ」（迷ったら「はい」）"]
     with open(os.path.join(out_dir, f"{base}_post.txt"), "w") as f:
         f.write("\n".join(body) + "\n")
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
     ap.add_argument("-o", "--out", default=None)
-    ap.add_argument("--format", default="both", help="youtube / tiktok / both (layout-based episodes)")
+    ap.add_argument("--format", default="both",
+                    help="youtube (横型ロング → *_long.mp4) / tiktok (縦型ショート → *_short.mp4) / both")
     ap.add_argument("--voice", default="mei_normal", help="mei_normal / mei_happy")
     ap.add_argument("--speed", type=float, default=0.95, help="narration speed")
     ap.add_argument("--pitch", type=float, default=-1.0, help="narration pitch in semitones")
@@ -366,7 +375,7 @@ def run(a, fmt):
     configure(ep)
     name = getattr(ep, "SLUG", None) or os.path.splitext(os.path.basename(a.episode))[0]
     if fmt:
-        name = f"{name}_{fmt}"
+        name = f"{name}_{OUT_SUFFIX[fmt]}"
     out = a.out or os.path.join(HERE, "out", f"{name}.mp4")
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
