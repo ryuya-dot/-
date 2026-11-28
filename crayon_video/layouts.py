@@ -100,6 +100,13 @@ def icon(spec, cx, cy, h):
         return sh.bread(cx, cy, h * 1.2)
     if name == "laptop":
         return sh.laptop(cx, cy + h * 0.35, h * 1.2)
+    if name == "stone":
+        return sh.stone_money(cx, cy, h / 2)
+    if name == "stone_sea":  # a stone money disc lying on the sea floor
+        parts = [sh.Stroke([(cx - h * 0.8 + i * h * 0.08, cy - h * 0.38 + 10 * ((i % 2) * 2 - 1)) for i in range(21)], "blue", 10)]
+        return parts + sh.stone_money(cx, cy + h * 0.15, h * 0.3) + [sh.Stroke([(cx - h * 0.7, cy + h * 0.48), (cx + h * 0.7, cy + h * 0.48)], "brown", 9)]
+    if name == "burger":
+        return sh.burger(cx, cy, h * 1.2)
     if name == "chart_up":
         return sh.mini_chart(cx, cy, h, True)
     if name == "chart_down":
@@ -136,7 +143,8 @@ def L_stamp(b, text, icon_=None, sub=None, color="red", on=None, sub_on=None):
         sb = (b.cx, b.y0 + b.h * 0.85)
     if icon_:
         steps.append(dict(parts=icon(icon_, ic[0], ic[1], ih), dur=0.7, sfx="whoosh"))
-    steps.append(dict(parts=[T(tx[0], tx[1], text, fit(text, tw, 230 if b.tall else 220), color)], on=on, **IMPACT))
+    max_h = (b.h * 0.3 if b.tall else b.h * 0.55) if sub else None
+    steps.append(dict(parts=[T(tx[0], tx[1], text, fit(text, tw, 230 if b.tall else 220, max_h), color)], on=on, **IMPACT))
     if sub:
         steps.append(dict(parts=[T(sb[0], sb[1], sub, fit(sub, b.w * 0.9, 70), "brown")], dur=0.6, on=sub_on))
     return steps
@@ -241,13 +249,14 @@ def L_people(b, persons, bubble=None, bubble_on=None, stamp=None, stamp_on=None,
              for i, p in enumerate(persons)]
     if bubble:
         if b.tall:
-            bx, by, bw, bh = b.cx, b.y0 + b.h * 0.22, b.w * 0.96, b.h * 0.4
+            bx, by, bw, bh = (b.cx, b.y0 + b.h * 0.16, b.w * 0.96, b.h * 0.3) if stamp else \
+                (b.cx, b.y0 + b.h * 0.22, b.w * 0.96, b.h * 0.4)
             tail = ((xs[speaker] - b.cx) / (bw * 0.2), 1)
         else:
             if n == 1:
                 bx, by, bw, bh, tail = b.x0 + b.w * 0.65, b.y0 + b.h * 0.38, b.w * 0.6, b.h * 0.6, (-1.6, 0.6)
             else:
-                bw, bh = b.w * 0.42, b.h * 0.26
+                bw, bh = b.w * 0.42, b.h * 0.3
                 bx = min(max(xs[speaker], b.x0 + bw / 2), b.x1 - bw / 2)
                 by = b.y0 + b.h * 0.14
                 tail = ((xs[speaker] - bx) / (bw * 0.2), 1)
@@ -255,13 +264,14 @@ def L_people(b, persons, bubble=None, bubble_on=None, stamp=None, stamp_on=None,
         steps.append(dict(parts=sh.speech_bubble(bx, by, bw, bh, bubble, size, tail), dur=0.5, sfx="pop",
                           on=bubble_on))
     if stamp:
-        sy = b.y0 + b.h * (0.45 if b.tall else 0.5)
+        sy = b.y0 + b.h * (0.505 if b.tall else 0.5)
         sx = b.cx if (b.tall or n > 1) else b.x0 + b.w * 0.65
         if not b.tall and n > 1:  # top, on the side away from the speech bubble
             sy = b.y0 + b.h * 0.14
             sx = b.x0 + b.w * (0.27 if xs[speaker] > b.cx else 0.73)
         sw = b.w * (0.8 if b.tall or n == 1 else 0.42)
-        steps.append(dict(parts=[T(sx, sy, stamp, fit(stamp, sw, 170), "red")], on=stamp_on, **IMPACT))
+        steps.append(dict(parts=[T(sx, sy, stamp, fit(stamp, sw, 170, b.h * 0.13 if b.tall else None), "red")],
+                          on=stamp_on, **IMPACT))
     return steps
 
 
@@ -312,13 +322,14 @@ def L_icon_text(b, icons, text, sub=None, on=None, color="black"):
 
 def L_question(b, text, sub=None, icon_=None):
     if b.tall:
-        q, tx, sb = (b.cx, b.y0 + b.h * 0.28), (b.cx, b.y0 + b.h * 0.7), (b.cx, b.y0 + b.h * 0.9)
+        q, tx, sb = (b.cx, b.y0 + b.h * 0.26), (b.cx, b.y0 + b.h * 0.66), (b.cx, b.y0 + b.h * 0.93)
     else:
         q, tx, sb = (b.x0 + b.w * 0.18, b.cy), (b.x0 + b.w * 0.6, b.cy - 40), (b.x0 + b.w * 0.6, b.y0 + b.h * 0.85)
     tw = b.w * (0.92 if b.tall else 0.66)
     first = icon(icon_, q[0], q[1], b.h * (0.4 if b.tall else 0.6)) if icon_ else [T(q[0], q[1], "？", 380, "red")]
     steps = [dict(parts=first, dur=0.6, sfx="pop"),
-             dict(parts=[T(tx[0], tx[1], text, fit(text, tw, 150), "black")], dur=1.0, sfx="ding")]
+             dict(parts=[T(tx[0], tx[1], text, fit(text, tw, 150, b.h * (0.3 if b.tall else 0.5)), "black")],
+                  dur=1.0, sfx="ding")]
     if sub:
         steps.append(dict(parts=[T(sb[0], sb[1], sub, fit(sub, tw, 76), "red")], dur=0.6))
     return steps

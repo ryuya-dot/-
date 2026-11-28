@@ -341,3 +341,29 @@ def mini_chart(cx, cy, h, up=True):
     parts = [Stroke([(x0, y0 - h), (x0, y0), (x0 + w, y0)], "black", 8)]
     parts += [Stroke(pts, "green" if up else "red", 12)]
     return parts
+
+
+def stone_money(cx, cy, r):
+    """Yap-style rai: a big stone disc with a hole in the middle."""
+    paper = (244, 239, 226)
+    parts = circle(cx, cy, r, "black", (176, 170, 160), 10, seed=51)
+    parts += circle(cx, cy, r * 0.2, "black", paper, 8, seed=52)
+    for k in range(5):  # chisel marks
+        a = 0.6 + k * 1.2
+        parts.append(Stroke([(cx + r * 0.45 * math.cos(a), cy + r * 0.45 * math.sin(a)),
+                             (cx + r * 0.75 * math.cos(a + 0.15), cy + r * 0.75 * math.sin(a + 0.15))], "gray", 6))
+    return parts
+
+
+def burger(cx, cy, w):
+    h = w * 0.75
+    top = [(cx - w / 2, cy - h * 0.05)] + [(cx + (w / 2) * math.cos(a), cy - h * 0.05 - h * 0.5 * math.sin(a))
+                                           for a in np.linspace(math.pi, 0, 14)]
+    parts = poly(top, "brown", "tan", 8)
+    parts.append(Stroke([(cx - w * 0.5, cy + h * 0.02)] + [(cx - w * 0.5 + w * k / 8, cy + h * (0.02 + 0.06 * (k % 2)))
+                                                         for k in range(1, 9)], "green", 12))
+    parts += rect(cx - w * 0.48, cy + h * 0.08, w * 0.96, h * 0.16, "black", "brown", 7)
+    parts += rect(cx - w * 0.5, cy + h * 0.26, w, h * 0.18, "brown", "tan", 8)
+    for dx in (-0.2, 0, 0.2):
+        parts.append(Stroke([(cx + w * dx - 6, cy - h * 0.32), (cx + w * dx + 6, cy - h * 0.3)], "white", 6))
+    return parts
