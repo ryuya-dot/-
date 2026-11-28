@@ -175,6 +175,14 @@ def wrap(toks, n=26):
         elif len(cur) >= n + max(2, n // 5):
             lines.append(cur)
             cur = []
+    # kinsoku: a line must not start with closing punctuation — pull it up to the previous line
+    for i in range(1, len(lines)):
+        while lines[i] and lines[i][0][0] in "、。，．」』）！？!?ー…":
+            lines[i - 1].append(lines[i].pop(0))
+    lines = [l for l in lines if l]
+    if cur and cur[0][0] in "、。，．」』）！？!?ー…" and lines:
+        while cur and cur[0][0] in "、。，．」』）！？!?ー…":
+            lines[-1].append(cur.pop(0))
     if cur:
         if lines and len(cur) <= 3:  # don't leave an orphan like "す。" on its own line
             lines[-1] = lines[-1] + cur

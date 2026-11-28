@@ -9,7 +9,7 @@ EPISODE = dict(
     header_short="45日で1.5倍の正体",
     beats=[
         dict(layout="stamp", hook=True,
-             args=dict(text="45日で\n1.5倍!?", icon_=PONZI, sub="その正体は…", on="1.5"),
+             args=dict(text="45日で\n1.5倍!?", icon_=PONZI, sub="その正体は…"),
              yt=["「45日で、お金が【1.5倍】になります」", "そう言って、街じゅうからお金を集めた男がいます。その結末は…"],
              tt=["「45日で、お金が【1.5倍】になります」", "この言葉に、街じゅうが飛びつきました。"]),
         dict(layout="icon_text", music="main",
