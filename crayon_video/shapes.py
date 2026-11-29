@@ -401,3 +401,27 @@ def coin_pile_label(x, y, n=6, r=42, label="鉄"):
         parts += circle(cx, cy, r, "black", "gray", 7, seed=i)
         parts.append(Text(cx, cy + 2, label, int(r * 0.9), "black"))
     return parts
+
+
+def hard_drive(cx, cy, w):
+    h = w * 0.7
+    parts = rect(cx - w / 2, cy - h / 2, w, h, "black", "gray", 8)
+    parts += circle(cx - w * 0.08, cy, h * 0.33, "black", (215, 212, 205), 6, seed=61)
+    parts += circle(cx - w * 0.08, cy, h * 0.07, "black", "black", 5, seed=62)
+    parts.append(Stroke([(cx - w * 0.08, cy), (cx + w * 0.34, cy - h * 0.3)], "black", 7))
+    return parts
+
+
+def landfill(cx, cy, w):
+    """A mound of rubbish."""
+    h = w * 0.5
+    pts = [(cx - w / 2, cy + h / 2), (cx - w * 0.35, cy), (cx - w * 0.15, cy - h * 0.3), (cx + w * 0.05, cy - h * 0.45),
+           (cx + w * 0.25, cy - h * 0.2), (cx + w * 0.42, cy + h * 0.1), (cx + w / 2, cy + h / 2)]
+    parts = poly(pts, "brown", "tan", 8)
+    r = np.random.default_rng(7)
+    for k in range(6):
+        x = cx + r.uniform(-0.3, 0.3) * w
+        y = cy + r.uniform(-0.1, 0.35) * h
+        col = ["blue", "red", "green", "gray", "orange", "purple"][k]
+        parts += rect(x - w * 0.04, y - w * 0.03, w * 0.08, w * 0.06, "black", col, 4)
+    return parts

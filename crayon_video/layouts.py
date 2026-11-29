@@ -100,6 +100,10 @@ def icon(spec, cx, cy, h):
         return sh.bread(cx, cy, h * 1.2)
     if name == "laptop":
         return sh.laptop(cx, cy + h * 0.35, h * 1.2)
+    if name == "hdd":
+        return sh.hard_drive(cx, cy, h * 1.2)
+    if name == "landfill":
+        return sh.landfill(cx, cy, h * 1.6)
     if name == "bank":
         return sh.bank(cx, cy, h * 1.1)
     if name == "card":
