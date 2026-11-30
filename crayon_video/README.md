@@ -56,6 +56,14 @@ for e in episodes/ep0*.py; do python make_video.py $e; done   # まとめて書�
 
 ネタ候補とバズ要素のチェックリストは `TOPICS.md` にあります。
 
+### サムネイル
+
+書き出し時に `thumbnail.py` が、黄色背景＋集中線＋極太の縁取り文字＋大きなアイコン＋シリーズ名の帯で
+インパクトのあるサムネイル（横型ロング用 / 縦型ショートのカバー用）を自動で作ります。
+文字とアイコンは EPISODE の `thumb=dict(text="ゴミの中に\n1000億円!?", icon="landfill")` で指定
+（省略すると冒頭の場面の文字とアイコンを使います）。サムネイルだけ作り直す場合：
+`python thumbnail.py episodes/ep12_lost_bitcoin.py --format tiktok`
+
 ### 読み間違いチェック
 
 ```bash

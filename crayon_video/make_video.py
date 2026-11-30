@@ -447,7 +447,10 @@ def run(a, fmt):
     ff.stdin.close()
     ff.wait()
     os.remove(wav)
-    if not a.scene and hasattr(ep, "THUMB_AT"):
+    if not a.scene and fmt and hasattr(ep, "ep"):  # layout episodes: designed high-impact thumbnail
+        import thumbnail
+        thumbnail.make_thumbnail(ep.ep, fmt, out.replace(".mp4", "_thumb.png"))
+    elif not a.scene and hasattr(ep, "THUMB_AT"):
         sc = scenes[ep.THUMB_AT[0]]
         render_frame(sc["start"] + _resolve(ep.THUMB_AT[1], sc["sents"]), scenes, False).save(
             out.replace(".mp4", "_thumb.png"))
