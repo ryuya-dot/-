@@ -175,6 +175,13 @@ def wrap(toks, n=26):
         elif len(cur) >= n + max(2, n // 5):
             lines.append(cur)
             cur = []
+    # keep numbers whole: never split "308円" into "30" / "8円" — push the digits down to the next line
+    NUM_TAIL = "0123456789,.，．"
+    NUM_HEAD = "0123456789,.，．円万億兆%％ドル枚人年月日倍時分秒グラムキロ"
+    for i in range(len(lines) - 1):
+        while lines[i] and lines[i + 1] and lines[i][-1][0] in NUM_TAIL and lines[i + 1][0][0] in NUM_HEAD \
+                and len(lines[i]) > 1:
+            lines[i + 1].insert(0, lines[i].pop())
     # kinsoku: a line must not start with closing punctuation — pull it up to the previous line
     for i in range(1, len(lines)):
         while lines[i] and lines[i][0][0] in "、。，．」』）！？!?ー…":
@@ -196,14 +203,16 @@ def draw_subtitle(img, text, progress=0.0):
     f = crayon.font(size)
     toks = tokens(text)
     lines = wrap(toks, _CFG["sub_wrap"])
-    if len(lines) == 3 and len(lines[2]) <= 8:  # avoid a near-empty 2nd page: allow slightly longer lines
-        wider = wrap(toks, _CFG["sub_wrap"] + 4)
-        if len(wider) <= 2:
-            lines = wider
-    if len(lines) > 2:  # long sentence: show two lines at a time, paged by speech progress
+    short_tail = len(lines) == 3 and len(lines[2]) <= 8  # show 3 lines at once instead of a near-empty 2nd page
+    if len(lines) > 2 and not short_tail:  # long sentence: show two lines at a time, paged by speech progress
         pages = [lines[i:i + 2] for i in range(0, len(lines), 2)]
         weights = np.cumsum([sum(len(l) for l in pg) for pg in pages]) / len(toks)
         lines = pages[min(int(np.searchsorted(weights, progress, side="right")), len(pages) - 1)]
+    # never let a line run off the screen: shrink the font if the widest line is too wide
+    widest = max(sum(f.getlength(c) for c, _ in l) for l in lines)
+    if widest > crayon.W * 0.9 - 70:
+        size = int(size * (crayon.W * 0.9 - 70) / widest)
+        f = crayon.font(size)
     lh = int(size * 1.27)
     h = lh * len(lines) + 28
     y0 = crayon.H - h - 26 if _CFG["sub_y"] is None else int(_CFG["sub_y"] - h / 2)
