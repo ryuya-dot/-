@@ -196,6 +196,10 @@ def draw_subtitle(img, text, progress=0.0):
     f = crayon.font(size)
     toks = tokens(text)
     lines = wrap(toks, _CFG["sub_wrap"])
+    if len(lines) == 3 and len(lines[2]) <= 8:  # avoid a near-empty 2nd page: allow slightly longer lines
+        wider = wrap(toks, _CFG["sub_wrap"] + 4)
+        if len(wider) <= 2:
+            lines = wider
     if len(lines) > 2:  # long sentence: show two lines at a time, paged by speech progress
         pages = [lines[i:i + 2] for i in range(0, len(lines), 2)]
         weights = np.cumsum([sum(len(l) for l in pg) for pg in pages]) / len(toks)
