@@ -45,6 +45,7 @@ RISKY = [
     ("や会社", "「〜や会社」が「ヤガイシャ」になった例あり →「〜や、会社」"),
 ]
 LATIN = re.compile(r"[A-Za-z]{2,}")
+SYMBOLS = re.compile(r"[=＝÷×→＋+]")  # 記号は読まれない・変に読まれることがある
 PERCENT_YEAR = re.compile(r"年\d+(\.\d+)?[%％]")  # 「年15%」がトシ…と読まれた例あり
 
 
@@ -67,6 +68,8 @@ def check(path, flagged_only=False):
                 notes = [f"「{w}」: {why}" for w, why in RISKY if w in clean]
                 if PERCENT_YEAR.search(clean):
                     notes.append("「年〇%」が「トシ〜」と読まれた例あり →「1年で〇%」「年率〇%」")
+                if SYMBOLS.search(clean):
+                    notes.append("記号（＝ ÷ など）はナレーションで読まれないことがある → 言葉で書く")
                 if LATIN.search(clean):
                     notes.append("英字があります（読み方を確認。カタカナにすると確実）")
                 if flagged_only and not notes:

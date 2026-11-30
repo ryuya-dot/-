@@ -425,3 +425,19 @@ def landfill(cx, cy, w):
         col = ["blue", "red", "green", "gray", "orange", "purple"][k]
         parts += rect(x - w * 0.04, y - w * 0.03, w * 0.08, w * 0.06, "black", col, 4)
     return parts
+
+
+def gold_bar(cx, cy, w):
+    h = w * 0.42
+    parts = poly([(cx - w / 2, cy + h / 2), (cx - w * 0.36, cy - h / 2), (cx + w * 0.36, cy - h / 2), (cx + w / 2, cy + h / 2)],
+                 "brown", "yellow", 9)
+    parts.append(Stroke([(cx - w * 0.3, cy - h * 0.25), (cx + w * 0.1, cy - h * 0.25)], "white", 8))
+    parts.append(Text(cx, cy + h * 0.1, "GOLD", int(h * 0.42), "brown"))
+    return parts
+
+
+def one_yen(cx, cy, r):
+    parts = circle(cx, cy, r, "gray", (226, 226, 230), 8, seed=71)
+    parts += [Stroke(ellipse(cx, cy, r * 0.8, seed=72), (180, 180, 186), 5)]
+    parts.append(Text(cx, cy + r * 0.05, "1", int(r * 1.3), "gray"))
+    return parts

@@ -72,7 +72,7 @@ def make_thumbnail(ep, fmt, path):
     # yellow crayon background + speed lines from the icon
     cv.img[:] = cv.img * 0.15 + np.array([252, 214, 74], np.float32) / 255 * 0.85
     if fmt == "youtube":
-        icx, icy, ih = W * 0.71, H * 0.46, H * 0.6
+        icx, icy, ih = W * 0.73, H * 0.46, H * 0.55
     else:
         icx, icy, ih = W * 0.5, H * 0.56, W * 0.62
     parts = []
@@ -103,8 +103,8 @@ def make_thumbnail(ep, fmt, path):
 
     # title
     if fmt == "youtube":
-        size = _fit_size(lines, W * 0.56, 260)
-        x, y0 = W * 0.30, H * 0.44 - (len(lines) - 1) * size * 0.6
+        size = _fit_size(lines, W * 0.48, 260)
+        x, y0 = W * 0.27, H * 0.44 - (len(lines) - 1) * size * 0.6
         step = size * 1.18
     else:
         size = _fit_size(lines, W * 0.92, 230)
