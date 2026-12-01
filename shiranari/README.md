@@ -25,6 +25,7 @@ python3 episodes/ep04_teiten.py   # → out/ep04_teiten.mp4
 
 | ファイル | 内容 |
 | --- | --- |
+| `lib/ghost.py` | 怪異「ヨビゴエ」の描画：濡れた長い髪と長すぎる腕の全身像、陰影つきの水死体の顔、真下から見上げる顔、レンズの水滴、濡れた足跡 |
 | `lib/common.py` | 共通部品：VHS加工、画面表示（PLAY/STOP など）、テープラベル、効果音、合成音声と電話・放送風の加工、ミキサー、書き出し |
 | `episodes/ep01_kinkyu.py` | #01「緊急放送」 |
 | `episodes/ep02_tenko.py` | #02「点呼」 |

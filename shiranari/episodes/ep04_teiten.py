@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from lib import common as C  # noqa: E402
+from lib import ghost as yobi  # noqa: E402
 from lib.common import (BLUE, F, FPS, GOTH, H, PI2, PIX, SR, W, Image, ImageDraw,  # noqa: E402,F401
                         ImageFilter, Mixer, T, band, boom, dec, env, ns, osd, phone, room, smooth,
                         solid, text_c, to_np, tts, vhs, whisperize)
@@ -101,7 +102,7 @@ def p1(x, y, z):
     return (VP1[0] + FL1 * x / z, VP1[1] - FL1 * y / z)
 
 
-def cam1(clerk=None, fig=None, door_open=False):
+def cam1(clerk=None, fig=None, door_open=False, tw=0):
     im = Image.new('RGB', (CW, CH), (40, 40, 40))
     d = ImageDraw.Draw(im)
     rng = np.random.default_rng(11)  # same shelves in every cached variant
@@ -131,20 +132,22 @@ def cam1(clerk=None, fig=None, door_open=False):
     if not door_open:
         d.text(p1(-.22, .2, ZB), "STAFF", font=F(PIX, 16), fill=(200, 200, 200))
     d.polygon([p1(-.18, .62, ZB), p1(.18, .62, ZB), p1(.18, .74, ZB), p1(-.18, .74, ZB)], fill=(60, 255, 120))
-    eyes = None
     if clerk is not None:  # z
         z = clerk
         x0, y0 = p1(0.15, FLR, z)
         figure(d, x0, y0, FL1 * 1.65 / z, (175, 175, 170), arms=True)
     if fig is not None:
         z = fig
+        yobi.footprints(d, lambda x, zz: p1(x, FLR, zz), 5.9, z + .3, seed=3)
         x0, y0 = p1(-0.05, FLR, z)
-        eyes = figure(d, x0, y0, FL1 * 2.05 / z, (4, 4, 4), lean=.03)
-    return im, eyes, (FL1 * 2.05 / fig * 0.012 if fig else 0)
+        eyes, er = yobi.ghost(im, x0, y0, FL1 * 2.1 / z, tilt=.6 if tw else -.45,
+                              face='none' if z > 4 else 'peek', hair_len=.55, seed=int(z * 10) + tw)
+        return im, eyes, er
+    return im, None, 0
 
 
 # ------------------------------------------------------------------ CAM2: register, from above
-def cam2(clerk_x=None, fig=None):
+def cam2(clerk_x=None, fig=None, tw=0):
     im = Image.new('RGB', (CW, CH), (95, 95, 92))
     d = ImageDraw.Draw(im)
     rng = np.random.default_rng(12)
@@ -158,17 +161,15 @@ def cam2(clerk_x=None, fig=None):
         figure(d, clerk_x, 640, 560, (185, 185, 180))
         d.ellipse([clerk_x - 36, 85, clerk_x + 36, 170], fill=(60, 60, 58))  # hair, seen from above
     if fig == 'behind':
-        eyes = figure(d, 380, 720, 640, (4, 4, 4), lean=-.04)
-        er = 8
+        eyes, er = yobi.ghost(im, 380, 790, 720, tilt=-.2 if tw else .95, face='full', hair_len=.5, seed=40 + tw)
     d.polygon([(0, 360), (CW, 360), (CW, CH), (0, CH)], fill=(200, 200, 196))        # counter top
     d.rectangle([0, 340, CW, 362], fill=(150, 150, 146))
     d.rectangle([70, 250, 250, 380], fill=(60, 60, 60))                               # register
     d.rectangle([90, 265, 230, 320], fill=(120, 150, 130))
     d.rectangle([470, 400, 650, 500], fill=(170, 170, 165))                           # bag stand
-    if fig == 'under':  # right under the lens, looking up
-        d.ellipse([60, -260, 680, 330], fill=(4, 4, 4))
-        d.ellipse([160, 120, 560, 470], fill=(4, 4, 4))
-        eyes, er = ((300, 245), (420, 245)), 16
+    if fig == 'under':  # right under the lens, looking up, hair spread around it
+        eyes, er = yobi.face_up(im, 360 + (14 if tw else 0), 240, 300, seed=50 + tw)
+        yobi.lens_drops(im, 8, seed=7)
     return im, eyes, er
 
 
@@ -197,7 +198,7 @@ def cam3(open_amt=0.0):
 
 
 # ------------------------------------------------------------------ CAM4: drinks
-def cam4(fig=False):
+def cam4(fig=False, tw=0):
     im = Image.new('RGB', (CW, CH), (100, 100, 97))
     d = ImageDraw.Draw(im)
     vp = (600, 170)
@@ -217,14 +218,13 @@ def cam4(fig=False):
     d.polygon([(CW, 60), (CW, 470), (650, 300), (650, 150)], fill=(85, 85, 82))       # right shelf end
     eyes, er = None, 0
     if fig:
-        eyes = figure(d, 470, 780, 740, (4, 4, 4), lean=.05)
-        er = 9
+        eyes, er = yobi.ghost(im, 470, 820, 780, tilt=.5 if tw else -.7, face='peek', hair_len=.55, seed=30 + tw)
     return im, eyes, er
 
 
 # ------------------------------------------------------------------ CAM5: someone's room
 def cam5_plate():
-    im = Image.new('RGB', (CW, CH), (16, 16, 18))
+    im = Image.new('RGB', (CW, CH), (42, 42, 44))
     d = ImageDraw.Draw(im)
     d.rectangle([0, 360, CW, CH], fill=(34, 30, 27))                                  # desk
     d.rectangle([215, 170, 505, 365], fill=(30, 30, 30))                              # monitor bezel
@@ -261,7 +261,7 @@ def cell(cam, key, builder):
             im, eyes, er = out
             img = cctv(im)
             if eyes:
-                img = glow_eyes(img, eyes, max(2, er), 0.85)
+                img = glow_eyes(img, eyes, max(2, er * 2), 0.45)
         else:
             img = cctv(out)
         _cache[k] = img
@@ -277,17 +277,23 @@ def clerk_z(t):
     return round(1.3 + p * (6.0 - 0.15 - 1.3), 2)
 
 
+def twitch(t):
+    """It holds still, then snaps its head for 3 frames roughly every 1.3s."""
+    return 1 if int(round(t * FPS)) % 31 < 3 else 0
+
+
 def cells_at(t):
     s = stage(t)
+    tw = twitch(t)
     # CAM1
     if s == 0:
         z = clerk_z(t)
         zq = None if z is None else round(z * 10) / 10
         c1 = cell(1, ('clerk', zq, t >= BACKDOOR_T), lambda: cam1(clerk=zq, door_open=t >= BACKDOOR_T))
     elif s == 1:
-        c1 = cell(1, 'fig_door', lambda: cam1(fig=5.75, door_open=True))
+        c1 = cell(1, ('fig_door', tw), lambda: cam1(fig=5.75, door_open=True, tw=tw))
     elif s == 2:
-        c1 = cell(1, 'fig_mid', lambda: cam1(fig=3.0, door_open=True))
+        c1 = cell(1, ('fig_mid', tw), lambda: cam1(fig=3.0, door_open=True, tw=tw))
     else:
         c1 = cell(1, 'empty_open', lambda: cam1(door_open=True))
     # CAM2
@@ -297,9 +303,9 @@ def cells_at(t):
         x = int(360 + 520 * smooth((t - WALK2[0]) / (WALK2[1] - WALK2[0])) // 8 * 8)
         c2 = cell(2, ('walk', x), lambda: cam2(clerk_x=x))
     elif s == 4:
-        c2 = cell(2, 'behind', lambda: cam2(fig='behind'))
+        c2 = cell(2, ('behind', tw), lambda: cam2(fig='behind', tw=tw))
     elif s >= 5:
-        c2 = cell(2, 'under', lambda: cam2(fig='under'))
+        c2 = cell(2, ('under', tw), lambda: cam2(fig='under', tw=tw))
     else:
         c2 = cell(2, 'empty', lambda: cam2())
     # CAM3
@@ -310,7 +316,7 @@ def cells_at(t):
     else:
         c3 = cell(3, 'closed', lambda: cam3(0.0))
     # CAM4
-    c4 = cell(4, 'fig', lambda: cam4(True)) if s == 3 else cell(4, 'empty', lambda: cam4(False))
+    c4 = cell(4, ('fig', tw), lambda: cam4(True, tw)) if s == 3 else cell(4, 'empty', lambda: cam4(False))
     return [c1, c2, c3, c4]
 
 
@@ -369,11 +375,10 @@ def cam5(t):
     d = ImageDraw.Draw(im)
     # the tall one, behind and to the right; leans in toward the seated person's head
     p = smooth((t - LEAN[0]) / (LEAN[1] - LEAN[0]))
-    fx = 520 - 70 * p
-    head_y = -40 + 250 * p
-    d.polygon([(fx - 80, CH), (fx - 60, head_y + 140), (fx - 30, head_y + 60), (fx + 40, head_y + 60),
-               (fx + 70, head_y + 150), (fx + 90, CH)], fill=(2, 2, 2))
-    d.ellipse([fx - 45, head_y - 30, fx + 35, head_y + 75], fill=(2, 2, 2))
+    p = np.floor(p * 7) / 7  # stop-motion: it moves in jerks
+    geyes, ger = yobi.ghost(im, 610, 1010, 920, tilt=-.75 + .25 * twitch(t), bow=.55 * p,
+                         face='peek' if p > .4 else 'none', hair_len=.62, seed=5)
+    d = ImageDraw.Draw(im)
     # the seated person (back of head + shoulders) — the viewer
     turn = smooth((t - TURN_T) / 1.2)
     hx = 330 + 18 * turn
@@ -382,9 +387,8 @@ def cam5(t):
     if turn > 0:  # a sliver of cheek catches the monitor light as they start to turn
         d.ellipse([hx + 40 - 10 * turn, 350, hx + 58, 410], fill=(int(40 * turn), int(46 * turn), int(42 * turn)))
     out = to_np(im)
-    if p > 0.2:
-        a = min(1.0, (p - 0.2) * 2)
-        out = glow_eyes(out, [(fx - 22, head_y + 22), (fx + 10, head_y + 22)], 5, 0.8 * a)
+    if geyes:
+        out = glow_eyes(out, geyes, ger * 2, 0.5)
     return out
 
 
@@ -511,6 +515,35 @@ for i, o in enumerate(OUTAGES):
     nn = ns(0.02)
     M.add(o + OUT_LEN, band(nn, 1000, 5000) * dec(nn, 0.004) * 0.25)  # relay click
     M.add(o + OUT_LEN + 0.05, boom(1.2, 55, 30, 0.45, [0.25, 0.35, 0.45, 0.6, 0.8][i]))
+# it moves in the dark: wet bare feet during each outage
+slap = band(ns(0.09), 120, 1800) * dec(ns(0.09), 0.025)
+for o in OUTAGES:
+    M.add(o + 0.08, slap, 0.22)
+    M.add(o + 0.28, slap, 0.26)
+# while it is on screen: water dripping off it, and a dry crack each time its head snaps
+plink = lambda f: np.sin(PI2 * f * T(ns(0.12))) * dec(ns(0.12), 0.02)  # noqa: E731
+tt_ = OUTAGES[0] + OUT_LEN + 0.3
+while tt_ < STOP_T:
+    if not in_outage(tt_):
+        M.add(tt_, plink(rng.uniform(1700, 2600)), 0.05 + 0.04 * (stage(tt_) / 5), pan=rng.uniform(-.4, .4))
+    tt_ += rng.uniform(0.5, 1.3)
+crack = np.zeros(ns(0.1), np.float32)
+for k in range(6):
+    i = ns(rng.uniform(0, 0.08))
+    c = band(ns(0.006), 1500, 7000) * dec(ns(0.006), 0.0015)
+    crack[i:i + len(c)] += c
+f = 0
+while f / FPS < STOP_T:
+    tt_ = f / FPS
+    if stage(tt_) >= 1 and not in_outage(tt_):
+        M.add(tt_, crack, 0.22 if tt_ < CAM5_T else 0.3, pan=0.4 if tt_ >= CAM5_T else 0.0)
+    f += 31
+# CAM5: wet, gurgling breath close behind, before the whisper
+n = ns(3.0)
+tt = T(n)
+gurgle = band(n, 150, 1200) * (0.5 + 0.5 * np.sin(PI2 * 7 * tt) * np.sin(PI2 * 0.6 * tt)) \
+    * np.sin(np.linspace(0, 2 * np.pi, n)) ** 2
+M.add(WHISPER_T - 3.2, gurgle * 0.07, pan=0.8)
 n = ns(0.06)
 M.add(OUTAGES[2] + 0.12, band(n, 200, 3000) * env(n, 0.005, 0.03) * 0.2)  # bubble pop (subliminal)
 # heartbeat from stage 2 to CAM5
