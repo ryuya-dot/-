@@ -309,6 +309,13 @@ class Mixer:
 # ------------------------------------------------------------------ render
 def render(frame_fn, n_frames, wav, out, loudness_boost_db=0.0, log_every=240):
     """Pipe frames from frame_fn(fi) into ffmpeg and mux with the wav."""
+    preview = os.environ.get('PREVIEW')  # e.g. PREVIEW="3.5,10,20" → stills only, no video
+    if preview:
+        base = os.path.splitext(out)[0]
+        for ts in preview.split(','):
+            to_pil(frame_fn(int(float(ts) * FPS))).save(f'{base}_{float(ts):05.1f}.png')
+        print('preview stills written next to', out)
+        return out
     af = []
     if loudness_boost_db:
         af = ['-af', f'volume={loudness_boost_db}dB,alimiter=limit=0.89']
