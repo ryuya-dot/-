@@ -56,6 +56,24 @@ def text_c(d, y, s, font, fill, stroke=0, sfill=None, dx=0):
            stroke_width=stroke, stroke_fill=sfill)
 
 
+def wrap_ja(text, n=15):
+    """Greedy line wrap for Japanese captions, breaking after spaces/、/。 when possible."""
+    lines, cur = [], ''
+    for tok in __import__('re').findall(r'[^ 、。]*[ 、。]?', text):
+        if not tok:
+            continue
+        if len(cur) + len(tok.rstrip(' ')) > n and cur:
+            lines.append(cur.rstrip(' '))
+            cur = ''
+        cur += tok
+        while len(cur) > n and not (len(cur) == n + 1 and cur[-1] in '。、？！」'):
+            lines.append(cur[:n])
+            cur = cur[n:]
+    if cur.strip():
+        lines.append(cur.rstrip(' '))
+    return lines
+
+
 def solid(rgb):
     return np.broadcast_to(np.asarray(rgb, np.float32), (H, W, 3)).copy()
 
@@ -178,7 +196,7 @@ def dec(n, tau):
 
 def env(n, a, r):
     e = np.ones(n, np.float32)
-    na, nr = int(a * SR), int(r * SR)
+    na, nr = min(n, int(a * SR)), min(n, int(r * SR))
     if na:
         e[:na] = np.linspace(0, 1, na)
     if nr:

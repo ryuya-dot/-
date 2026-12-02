@@ -17,6 +17,12 @@ python3 episodes/ep01_kinkyu.py   # → out/ep01_kinkyu.mp4
 python3 episodes/ep02_tenko.py    # → out/ep02_tenko.mp4
 python3 episodes/ep03_rusuden.py  # → out/ep03_rusuden.mp4
 python3 episodes/ep04_teiten.py   # → out/ep04_teiten.mp4
+python3 episodes/ep05_tenki.py    # → out/ep05_tenki.mp4
+python3 episodes/ep06_heikyoku.py # → out/ep06_heikyoku.mp4
+python3 episodes/ep07_mukaebi.py  # → out/ep07_mukaebi.mp4
+python3 episodes/ep08_gensui.py   # → out/ep08_gensui.mp4
+python3 episodes/ep09_kairanban.py # → out/ep09_kairanban.mp4
+python3 episodes/ep10_henji.py    # → out/ep10_henji.mp4
 ```
 
 第1引数で出力先フォルダを変えられます。1本あたり、4コアのマシンで2〜5分かかります。
@@ -31,6 +37,12 @@ python3 episodes/ep04_teiten.py   # → out/ep04_teiten.mp4
 | `episodes/ep02_tenko.py` | #02「点呼」 |
 | `episodes/ep03_rusuden.py` | #03「留守番電話」 |
 | `episodes/ep04_teiten.py` | #04「定点カメラ」 |
+| `episodes/ep05_tenki.py` | #05「天気予報」：深夜の天気予報。地名が呼戸村に変わり、応答確率が出る |
+| `episodes/ep06_heikyoku.py` | #06「閉局」：元局員・篠宮へのインタビュー（逆光） |
+| `episodes/ep07_mukaebi.py` | #07「迎え火」：1986年の8mmフィルム（セピア・無声） |
+| `episodes/ep08_gensui.py` | #08「減水」：2026年のスマホ縦動画（VHSではない） |
+| `episodes/ep09_kairanban.py` | #09「回覧板」：スキャナーで読み込む回覧板 |
+| `episodes/ep10_henji.py` | #10「返事」：アーカイブ管理人のお知らせ動画（最終話。コメント欄の名前・本文は架空） |
 
 ## シリーズ共通の約束事
 
