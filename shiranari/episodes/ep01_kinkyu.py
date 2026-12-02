@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from lib import common as C  # noqa: E402
+from lib import ghost as yobi  # noqa: E402
 from lib.common import (BLUE, F, FPS, GOTH, H, PI2, PIX, SR, W, XXf, YYf, Image, ImageDraw,  # noqa: E402,F401
                         ImageFilter, Mixer, T, band, boom, dec, env, glitch_sig, ns, osd, smooth,
                         solid, sweep, text_c, to_np, vhs)
@@ -120,75 +121,50 @@ def build_hallway():
     return on, off
 
 
-def figure_layers(Z, lean=0.05):
-    s = FL / Z
+def ghost_layer(Z, tw=0):
+    """The ヨビゴエ standing at depth Z, matted out of black/white renders → (alpha, colour, pupils, r)."""
+    h = FL * 2.05 / Z
+    cx, feet = CX + FL * 0.03 / Z, CY + FL / Z
+    face = 'none' if Z > 12 else ('peek' if Z > 3.5 else 'full')
 
-    def P(x, y):
-        return (CX + x * s, CY - y * s)
+    def draw(bg):
+        im = Image.new('RGB', (W, H), bg)
+        d = ImageDraw.Draw(im)
+        yobi.footprints(d, lambda x, z: (CX + FL * x / z, CY + FL / z), 15.2, Z + 0.4, step=.45, seed=2,
+                        fill=(30, 32, 30), glint=(110, 116, 110))
+        eyes, er = yobi.ghost(im, cx, feet, h, tilt=.6 if tw else -.45, face=face, hair_len=.55,
+                              seed=int(Z * 10) + tw)
+        return to_np(im), eyes, er
 
-    m = Image.new('L', (W, H), 0)
-    d = ImageDraw.Draw(m)
-    body = [(-.10, -1.0), (-.16, -.1), (-.22, .45), (-.20, .62), (.20, .62), (.22, .45),
-            (.16, -.1), (.10, -1.0), (.03, -1.0), (0, -.25), (-.03, -1.0)]
-    d.polygon([P(*p) for p in body], fill=255)
-    for sg in (-1, 1):
-        arm = [(sg * .20, .60), (sg * .27, .55), (sg * .30, -.1), (sg * .29, -.58),
-               (sg * .25, -.60), (sg * .22, -.1), (sg * .18, .45)]
-        d.polygon([P(*p) for p in arm], fill=255)
-    hx, hy = 0.03 + lean, 0.86
-    d.polygon([P(-.04, .6), P(.04, .6), P(.06 + lean, .74), P(-.02 + lean, .74)], fill=255)
-    x0, y0 = P(hx - .11, hy + .15)
-    x1, y1 = P(hx + .11, hy - .15)
-    d.ellipse([x0, y0, x1, y1], fill=255)
-    m = m.filter(ImageFilter.GaussianBlur(max(0.8, s * 0.006)))
-    e = Image.new('L', (W, H), 0)
-    de = ImageDraw.Draw(e)
-    r = max(1.2, s * 0.011)
-    for ex in (hx - .045, hx + .045):
-        px, py = P(ex, hy + 0.01)
-        de.ellipse([px - r, py - r * 0.7, px + r, py + r * 0.7], fill=255)
-    e = e.filter(ImageFilter.GaussianBlur(max(1.0, r * 0.8)))
-    return ((np.asarray(m).astype(np.float32) / 255)[..., None],
-            (np.asarray(e).astype(np.float32) / 255)[..., None])
+    blk, eyes, er = draw((0, 0, 0))
+    wht, _, _ = draw((255, 255, 255))
+    alpha = np.clip(1 - (wht - blk).mean(-1, keepdims=True), 0, 1)
+    colour = blk / np.maximum(alpha, 1e-3)
+    return alpha, colour, eyes, er
 
 
 _figcache = {}
 
 
-def fig_cached(Z):
-    if Z not in _figcache:
-        _figcache[Z] = figure_layers(Z)
-    return _figcache[Z]
+def fig_cached(Z, tw=0):
+    if (Z, tw) not in _figcache:
+        _figcache[(Z, tw)] = ghost_layer(Z, tw)
+    return _figcache[(Z, tw)]
+
+
+def eye_glow(img, pts, r, a):
+    for (x, y) in pts:
+        m = np.exp(-(((XXf - x) ** 2 + (YYf - y) ** 2) / (2 * max(1.5, r) ** 2)))[..., None]
+        img = img + m * a
+    return img
 
 
 # ------------------------------------------------------------------ face (the 呼び役 mask)
 def build_face():
-    im = Image.new('L', (W, H), 0)
-    d = ImageDraw.Draw(im)
-    d.ellipse([95, 170, 625, 1160], fill=180)
-    im = im.filter(ImageFilter.GaussianBlur(28))
-    d = ImageDraw.Draw(im)
-    for _ in range(14):
-        x, y = rng.uniform(150, 570), rng.uniform(250, 1050)
-        pts = [(x, y)]
-        for _ in range(12):
-            x += rng.normal(0, 14)
-            y += rng.normal(9, 10)
-            pts.append((x, y))
-        d.line(pts, fill=60, width=3)
-    for ex in (245, 475):
-        d.ellipse([ex - 88, 425, ex + 88, 650], fill=6)
-    d.polygon([(305, 800), (415, 800), (455, 990), (420, 1150), (300, 1150), (265, 990)], fill=3)
-    im = im.filter(ImageFilter.GaussianBlur(5))
-    a = np.asarray(im).astype(np.float32) / 255
-    nz = Image.fromarray((rng.random((H // 3, W // 3)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)
-    a = a * (0.75 + 0.4 * np.asarray(nz).astype(np.float32) / 255)
-    p = Image.new('L', (W, H), 0)
-    dp = ImageDraw.Draw(p)
-    for ex in (252, 468):
-        dp.ellipse([ex - 9, 532, ex + 9, 548], fill=255)
-    p = np.asarray(p.filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255
-    return np.maximum(a, p * 1.3)
+    im = Image.new('RGB', (W, H), (0, 0, 0))
+    yobi.face_up(im, W / 2, H * 0.47, 470, seed=13)
+    im = im.filter(ImageFilter.GaussianBlur(1.2))
+    return np.asarray(im.convert('L')).astype(np.float32) / 255 * 1.15
 
 
 def warp(a, zoom, t, sx, sy, amp=18):
@@ -294,14 +270,15 @@ def orig_frame(t, fi):
         lt = t - HALL0
         img = HALL_OFF + (HALL_ON - HALL_OFF) * light_level(lt)
         fz, ez = fig_state(lt)
+        lvl = light_level(lt)
+        tw = 1 if fi % 31 < 3 else 0  # it holds still, then its head snaps
         if fz is not None:
-            m, e = fig_cached(fz)
-            img = img * (1 - 0.97 * m)
-            if fz < 9:
-                img = img + e * np.array([.9, .95, .85], np.float32) * (0.5 if fz > 6 else 1.0)
-        if ez is not None and ez < 12:
-            _, e = fig_cached(ez)
-            img = img + e * np.array([.9, .95, .85], np.float32) * 0.8
+            alpha, colour, eyes, er = fig_cached(fz, tw)
+            img = img * (1 - alpha) + colour * alpha * (0.12 + 0.75 * lvl)
+            img = eye_glow(img, eyes, er * 1.6, 0.6)
+        if ez is not None and ez < 12:  # in the dark: only its eyes, already where it will be next
+            _, _, eyes, er = fig_cached(ez, 0)
+            img = eye_glow(img, eyes, er * 1.8, 0.8)
         sx = int(4 * np.sin(t * 1.7) + 2 * np.sin(t * 4.3))
         sy = int(3 * np.sin(t * 1.3 + 1))
         img = np.roll(img, (sy, sx), (0, 1))

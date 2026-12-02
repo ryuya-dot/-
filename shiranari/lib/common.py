@@ -119,7 +119,9 @@ def tape_start(t, fi, until=2.0):
     """Black → blue screen with PLAY, tracking noise rising toward `until`."""
     img = np.zeros((H, W, 3), np.float32) if t < 0.35 else solid(BLUE)
     img = vhs(img, fi, smooth((t - (until - 0.4)) / 0.4) * 0.5, noise=0.03)
-    return osd(img, [PLAY]) if t > 0.45 else img
+    if t <= 0.45:
+        return img
+    return osd(img, [PLAY, (W // 2 - 216, H - 330, "※イヤホン推奨・音量注意", 36, (255, 255, 255))])
 
 
 def tape_label(lt, title_no, title, label_main, label_date, label_note, provider):

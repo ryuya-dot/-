@@ -207,7 +207,7 @@ def lens_drops(im, n=7, seed=0):
     im.paste(Image.new('RGB', im.size, (225, 230, 225)), (0, 0), layer.point(lambda v: v * .55))
 
 
-def footprints(dr, project, z_from, z_to, step=.38, seed=0):
+def footprints(dr, project, z_from, z_to, step=.38, seed=0, fill=(105, 105, 102), glint=(185, 188, 185)):
     """Wet footprints on a floor. project(x, z) → screen point on the floor plane."""
     r = np.random.default_rng(seed)
     z, k = z_from, 0
@@ -216,8 +216,8 @@ def footprints(dr, project, z_from, z_to, step=.38, seed=0):
         x = s * .07 + r.normal(0, .01)
         p0, p1 = project(x - .045, z), project(x + .045, z - .12)
         box = [min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])]
-        dr.ellipse(box, fill=(105, 105, 102))
+        dr.ellipse(box, fill=fill)
         dr.ellipse([box[0] + 1, box[1], box[0] + (box[2] - box[0]) * .4, box[1] + (box[3] - box[1]) * .4],
-                   fill=(185, 188, 185))
+                   fill=glint)
         z -= step
         k += 1
