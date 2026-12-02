@@ -57,7 +57,102 @@ def warm(x):
     return (y / (np.abs(y).max() + 1e-9) * 0.9).astype(np.float32)
 
 
-def speak(text, voice="mei_normal", speed=0.95, half_tone=-1.0, alpha=0.55):
+# ---------------------------------------------------------------- Kokoro (natural voice, Apache-2.0)
+KOKORO_DIR = os.path.join(HERE, "assets", "kokoro")   # downloaded on first use (not committed: 300 MB)
+KOKORO_HF = "https://huggingface.co"
+_KOKORO = {}
+
+
+def _kokoro_file(name, url):
+    import urllib.request
+    os.makedirs(KOKORO_DIR, exist_ok=True)
+    path = os.path.join(KOKORO_DIR, name)
+    if not os.path.exists(path) or os.path.getsize(path) == 0:
+        print(f"  downloading {name} …", flush=True)
+        tmp = path + ".part"
+        urllib.request.urlretrieve(url, tmp)
+        os.replace(tmp, path)
+    return path
+
+
+def _kokoro(voice):
+    if "sess" not in _KOKORO:
+        import json
+        import onnxruntime as ort
+        from misaki import ja
+        model = _kokoro_file("model.onnx", f"{KOKORO_HF}/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model.onnx")
+        cfg = _kokoro_file("config.json", f"{KOKORO_HF}/hexgrad/Kokoro-82M/resolve/main/config.json")
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = max(1, (os.cpu_count() or 2))
+        _KOKORO["sess"] = ort.InferenceSession(model, opts, providers=["CPUExecutionProvider"])
+        _KOKORO["vocab"] = json.load(open(cfg))["vocab"]
+        _KOKORO["g2p"] = ja.JAG2P()
+    if voice not in _KOKORO:
+        vp = _kokoro_file(f"{voice}.bin", f"{KOKORO_HF}/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/{voice}.bin")
+        _KOKORO[voice] = np.fromfile(vp, dtype=np.float32).reshape(-1, 1, 256)
+    return _KOKORO
+
+
+def kokoro_normalize(text):
+    """Rewrite things Kokoro's Japanese G2P cannot read (symbols, decimals, digit commas)."""
+    import re
+    t = text.replace("【", "").replace("】", "")
+    t = re.sub(r"(?<=\d)[,，](?=\d{3})", "", t)                 # 3,000 -> 3000
+    # counters Kokoro reads wrongly (1人 -> いちにん): use the native readings
+    t = re.sub(r"(?<![\d.．])1人", "ひとり", t)
+    t = re.sub(r"(?<![\d.．])2人", "ふたり", t)
+    for n, w in zip("123456789", ["ひとつ", "ふたつ", "みっつ", "よっつ", "いつつ", "むっつ", "ななつ", "やっつ", "ここのつ"]):
+        t = re.sub(rf"(?<![\d.．]){n}つ", w, t)
+    # dates: "1932年" was read "…に とし", "24日" was read "にじゅうよん か"
+    t = re.sub(r"(\d+)年", r"\1ねん", t)
+    days = {1: "ついたち", 2: "ふつか", 3: "みっか", 4: "よっか", 5: "いつか", 6: "むいか", 7: "なのか", 8: "ようか",
+            9: "ここのか", 10: "とおか", 14: "じゅうよっか", 20: "はつか", 24: "にじゅうよっか"}
+    t = re.sub(r"(月)(\d{1,2})日",
+               lambda m: m.group(1) + days.get(int(m.group(2)), m.group(2) + "にち"), t)
+    digits = ["ゼロ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"]
+    t = re.sub(r"(\d+)[.．](\d+)", lambda m: m.group(1) + "てん" + "".join(digits[int(d)] for d in m.group(2)), t)
+    for a_, b_ in (("%", "パーセント"), ("％", "パーセント"), ("$", "ドル"), ("＝", "イコール"), ("=", "イコール"),
+                   ("÷", "わる"), ("×", "かける"), ("＋", "たす"), ("+", "たす"), ("〜", "から"), ("～", "から"),
+                   ("&", "アンド"), ("#", "")):
+        t = t.replace(a_, b_)
+    return t
+
+
+def kokoro_phonemes(text):
+    return _kokoro("jf_alpha")["g2p"](kokoro_normalize(text))
+
+
+def speak_kokoro(text, voice="jf_alpha", speed=1.0):
+    k = _kokoro(voice)
+    ps = k["g2p"](kokoro_normalize(text))
+    ids = [k["vocab"][c] for c in ps if c in k["vocab"]][:510]
+    style = k[voice][len(ids)]
+    audio = k["sess"].run(None, {"input_ids": np.array([[0, *ids, 0]], dtype=np.int64), "style": style,
+                                 "speed": np.array([speed], dtype=np.float32)})[0].reshape(-1)
+    x = _resample(audio.astype(np.float32), 24000)
+    x = highpass(x, 60)
+    nz = np.where(np.abs(x) > 0.01)[0]
+    if len(nz):
+        x = x[max(0, nz[0] - 600): nz[-1] + 2400]
+    # light polish only: the voice is already natural
+    n = int(0.2 * SR)
+    r = np.random.default_rng(3)
+    ir = r.normal(0, 1, n) * np.exp(-np.linspace(0, 10, n))
+    ir = signal.sosfilt(signal.butter(1, 3000, fs=SR, output="sos"), ir)
+    ir /= np.abs(ir).sum() / 6
+    x = x + 0.06 * signal.fftconvolve(x, ir)[:len(x)]
+    return (x / (np.abs(x).max() + 1e-9) * 0.9).astype(np.float32)
+
+
+DEFAULT_VOICE = "jf_alpha"   # Kokoro "alpha" (chosen by the user). "mei_normal" = old HTS voice
+
+
+def speak(text, voice=None, speed=None, half_tone=-1.0, alpha=0.55):
+    voice = voice or DEFAULT_VOICE
+    if voice.startswith(("jf_", "jm_")):
+        # Kokoro's natural speed is a bit faster than Mei's; map the old 0.95–1.1 range onto it
+        return speak_kokoro(text, voice, 1.0 if speed is None else min(1.25, max(0.8, speed * 0.98)))
+    speed = 0.95 if speed is None else speed
     import pyopenjtalk
     eng = _engine(voice)
     eng.refresh()

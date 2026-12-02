@@ -160,6 +160,8 @@ def tokens(text):
             emph = True
         elif ch == "】":
             emph = False
+        elif ch == "々" and out:
+            out.append((out[-1][0], emph))  # the font has no 々 glyph: 倍々 -> 倍倍
         else:
             out.append((ch, emph))
     return out
@@ -369,7 +371,7 @@ def main():
     ap.add_argument("-o", "--out", default=None)
     ap.add_argument("--format", default="both",
                     help="youtube (横型ロング → *_long.mp4) / tiktok (縦型ショート → *_short.mp4) / both")
-    ap.add_argument("--voice", default="mei_normal", help="mei_normal / mei_happy")
+    ap.add_argument("--voice", default=None, help="jf_alpha (Kokoro, default) / mei_normal / mei_happy")
     ap.add_argument("--speed", type=float, default=0.95, help="narration speed")
     ap.add_argument("--pitch", type=float, default=-1.0, help="narration pitch in semitones")
     ap.add_argument("--voice-dir", help="folder with 01_01.wav (scene_line) recordings to use instead of TTS")
@@ -402,6 +404,8 @@ def run(a, fmt):
 
     print(f"[{name}] narration…")
     voice_opts = dict(voice=a.voice, speed=a.speed, half_tone=a.pitch)
+    if a.voice is None:
+        voice_opts.pop("voice")
     scenes, voice = build_timeline(ep.scenes(), voice_opts, a.voice_dir)
     total = len(voice) / SR
     print(f"total length {total:.1f}s")

@@ -10,12 +10,12 @@ REPO_DIR=/home/user/crayon-videos
 KEEP_DAYS=${KEEP_DAYS:-2}
 BRANCH="v$DAY"
 
-if ! git -C "$REPO_DIR" rev-parse HEAD >/dev/null 2>&1; then
+if [ ! -d "$REPO_DIR/.git" ]; then
   git clone --depth 1 https://github.com/ryuya-dot/crayon-videos "$REPO_DIR"
 fi
 cd "$REPO_DIR"
 git fetch -q --depth 1 origin "+refs/heads/*:refs/remotes/origin/*" || true
-git checkout -q --orphan "$BRANCH-tmp"
+git checkout -q --orphan "$BRANCH-tmp-$$"
 git rm -rq --cached . 2>/dev/null || true
 find . -maxdepth 1 -type f ! -name '.*' -delete
 for f in "$@"; do
