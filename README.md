@@ -32,7 +32,7 @@ assets/js/data-*.js  ← 占いの文章データ
 
 1. **公開する**: GitHub の Settings → Pages で、このブランチの `/`（ルート）を指定。
    独自ドメインがあればAdSense審査で有利です（年1,500円前後〜）。
-2. **URLを差し替える**: `example.com` を本番URLに置換（`config.js` の `SITE_URL`、`robots.txt`、`sitemap.xml`）。
+2. **URLを差し替える**: 公開URLを変えたら `config.js` の `SITE_URL`、`tools/build.py` の `SITE_URL`、`robots.txt`、`sitemap.xml` を書き換えて再ビルド（現在: https://ryuya-dot.github.io/hoshiyomi/）。
 3. **運営者情報を記入**: `pages/privacy.html` の【】部分を書き換えて再ビルド。
 4. **Google Search Console** に登録して `sitemap.xml` を送信。
 5. **アフィリエイト登録**（A8.net、もしもアフィリエイト、afb など）→ 「電話占い」「チャット占い」で検索して提携 →

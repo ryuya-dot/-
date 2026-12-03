@@ -8,7 +8,7 @@
  */
 window.SITE_CONFIG = {
   SITE_NAME: "星読みの小部屋",
-  SITE_URL: "https://example.com/",
+  SITE_URL: "https://ryuya-dot.github.io/hoshiyomi/",
 
   // AdSense 審査通過後に "ca-pub-xxxxxxxxxxxxxxxx" を設定。空なら広告枠はプレースホルダ表示（本番では非表示）
   ADSENSE_CLIENT: "",

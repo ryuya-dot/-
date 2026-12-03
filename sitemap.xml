@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://example.com/</loc><changefreq>daily</changefreq></url>
-  <url><loc>https://example.com/horoscope.html</loc><changefreq>daily</changefreq></url>
-  <url><loc>https://example.com/tarot.html</loc></url>
-  <url><loc>https://example.com/numerology.html</loc></url>
-  <url><loc>https://example.com/privacy.html</loc></url>
+  <url><loc>https://ryuya-dot.github.io/hoshiyomi/</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://ryuya-dot.github.io/hoshiyomi/horoscope.html</loc><changefreq>daily</changefreq></url>
+  <url><loc>https://ryuya-dot.github.io/hoshiyomi/tarot.html</loc></url>
+  <url><loc>https://ryuya-dot.github.io/hoshiyomi/numerology.html</loc></url>
+  <url><loc>https://ryuya-dot.github.io/hoshiyomi/privacy.html</loc></url>
 </urlset>

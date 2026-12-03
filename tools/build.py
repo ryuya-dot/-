@@ -1,6 +1,7 @@
 # pages/*.html（ヘッダ: title/desc/out/scripts）に共通ヘッダー・フッターを付けてルートに出力する
 # 使い方: python3 tools/build.py pages/*.html
 import sys
+SITE_URL = "https://ryuya-dot.github.io/hoshiyomi/"  # 公開URL（OGP画像の絶対URLに使用）
 HEAD = '''<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -11,7 +12,8 @@ HEAD = '''<!DOCTYPE html>
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/ogp.png">
+<meta property="og:image" content="{site}assets/ogp.png">
+<meta property="og:url" content="{site}{out}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
 <link rel="stylesheet" href="assets/style.css">
@@ -45,6 +47,6 @@ for src in sys.argv[1:]:
     meta, body = t.split("\n---\n", 1)
     kv = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.strip().splitlines())}
     scripts = "\n".join(f'<script src="assets/js/{s}"></script>' for s in kv.get("scripts","").split() if s)
-    out = HEAD.format(title=kv["title"], desc=kv["desc"], scripts=scripts) + body.strip("\n") + FOOT
+    out = HEAD.format(title=kv["title"], desc=kv["desc"], scripts=scripts, site=SITE_URL, out=("" if kv["out"]=="index.html" else kv["out"])) + body.strip("\n") + FOOT
     pathlib.Path(kv["out"]).write_text(out)
     print("wrote", kv["out"])
