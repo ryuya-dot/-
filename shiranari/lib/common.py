@@ -341,7 +341,8 @@ def render(frame_fn, n_frames, wav, out, loudness_boost_db=0.0, log_every=240):
         af = ['-af', f'volume={loudness_boost_db}dB,alimiter=limit=0.89']
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
            '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', wav,
-           '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-pix_fmt', 'yuv420p',
+           '-c:v', 'libx264', '-preset', 'medium', '-crf', '26', '-maxrate', '4M', '-bufsize', '8M',
+           '-tune', 'grain', '-pix_fmt', 'yuv420p',
            *af, '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for fi in range(n_frames):
