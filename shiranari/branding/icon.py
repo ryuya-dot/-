@@ -39,13 +39,23 @@ def centered(d, y, text, font, fill, **kw):
     d.text(((S - (bb[2] - bb[0])) / 2 - bb[0], y), text, font=font, fill=fill, **kw)
 
 
-def icon_play():
-    """A: the blue VHS screen every episode starts on."""
+def icon_play(top="ホラー", bottom="再生中 ▶"):
+    """A: the blue VHS screen every episode starts on, with the account name."""
     a = np.zeros((S, S, 3), np.float32) + np.array([15, 41, 178], np.float32) / 255
     im = C.to_pil(a)
     d = ImageDraw.Draw(im)
-    centered(d, 300, "白鳴", F(GOTH, 300), (255, 255, 255))
-    centered(d, 680, "PLAY ▶", F(PIX, 96), (255, 255, 255))
+    centered(d, 330, top, F(GOTH, 230), (255, 255, 255))
+    centered(d, 640, bottom, F(GOTH, 120), (255, 255, 255))
+    return vhs_square(C.to_np(im), 0.04)
+
+
+def icon_play_plain():
+    """A2: no name at all — works whatever the account is called."""
+    a = np.zeros((S, S, 3), np.float32) + np.array([15, 41, 178], np.float32) / 255
+    im = C.to_pil(a)
+    d = ImageDraw.Draw(im)
+    d.polygon([(410, 260), (410, 640), (740, 450)], fill=(255, 255, 255))
+    centered(d, 720, "PLAY", F(PIX, 130), (255, 255, 255))
     return vhs_square(C.to_np(im), 0.04)
 
 
@@ -65,7 +75,7 @@ def icon_face():
     return vhs_square(a, 0.06)
 
 
-def icon_tape():
+def icon_tape(label="ホラー再生中"):
     """C: a cassette with the handwritten label, as the tapes arrive."""
     im = Image.new('RGB', (S, S), (10, 10, 12))
     d = ImageDraw.Draw(im)
@@ -73,14 +83,14 @@ def icon_tape():
     d.rectangle([170, 310, 910, 560], fill=(222, 214, 190))
     d.line([(200, 500), (880, 500)], fill=(180, 60, 60), width=4)
     r = np.random.default_rng(5)
-    x = 215
-    for ch in "白鳴アーカイブ":  # handwritten, like every label in the series
+    x = 540 - len(label) * 47
+    for ch in label:  # handwritten, like every label in the series
         g = Image.new('L', (160, 160), 0)
         ImageDraw.Draw(g).text((20, 10), ch, font=F(GOTH, int(96 * r.uniform(.92, 1.08))), fill=255)
         g = g.rotate(r.normal(0, 6), resample=Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.0))
         im.paste(Image.new('RGB', g.size, (30, 34, 90)), (int(x), int(340 + r.normal(0, 6))), g)
         x += 94
-    d.text((215, 512), "'98.8.13  けさないで", font=F(GOTH, 34), fill=(130, 40, 40))
+    d.text((215, 512), "録画  けさないで", font=F(GOTH, 34), fill=(130, 40, 40))
     for cx in (390, 690):
         d.ellipse([cx - 90, 610, cx + 90, 790], fill=(12, 12, 12), outline=(80, 80, 80), width=5)
         d.ellipse([cx - 30, 670, cx + 30, 730], fill=(44, 44, 44))
@@ -93,7 +103,8 @@ def circle_preview(a):
     return C.to_pil(out).resize((360, 360), Image.LANCZOS)
 
 
-for name, fn in (('icon_A_play', icon_play), ('icon_B_face', icon_face), ('icon_C_tape', icon_tape)):
+for name, fn in (('icon_A_play', icon_play), ('icon_A2_play_plain', icon_play_plain), ('icon_B_face', icon_face),
+                 ('icon_C_tape', icon_tape)):
     a = fn()
     C.to_pil(a).save(os.path.join(OUT, f'{name}.png'))
     circle_preview(a).save(os.path.join(OUT, f'{name}_circle_preview.png'))
