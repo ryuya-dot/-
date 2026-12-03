@@ -1,0 +1,88 @@
+title: 数秘術で性格診断＆生年月日で相性占い｜星読みの小部屋
+desc: 生年月日を入れるだけで、数秘術の誕生数（ライフパスナンバー）からあなたの本質と恋愛傾向を診断。気になる人との相性も無料で占えます。
+out: numerology.html
+scripts: data-numerology.js data-horoscope.js
+---
+<h1>数秘術・相性診断</h1>
+<p class="lead">生年月日から導く「誕生数」で、あなたの本質と相性がわかります。</p>
+
+<div class="card">
+  <h2 style="margin-top:0">🔢 あなたの誕生数</h2>
+  <label for="me">生年月日</label>
+  <input type="date" id="me" min="1900-01-01" max="2030-12-31">
+  <p class="center"><button class="btn" id="go1">診断する</button></p>
+  <div id="res1"></div>
+</div>
+
+<div class="ad-slot" data-slot="middle"></div>
+
+<div class="card" id="compat">
+  <h2 style="margin-top:0">💞 相性診断</h2>
+  <label for="a">あなたの生年月日</label>
+  <input type="date" id="a">
+  <label for="b">お相手の生年月日</label>
+  <input type="date" id="b">
+  <p class="center"><button class="btn" id="go2">相性を占う</button></p>
+  <div id="res2"></div>
+</div>
+
+<div class="ad-slot" data-slot="bottom"></div>
+
+<h2>数秘術とは</h2>
+<div class="prose">
+  <p>数秘術は、生年月日や名前を数字に置き換えて、その人の性質や運命を読み解く占術です。生年月日のすべての数字を足し、1桁になるまで足し続けた数を「誕生数（ライフパスナンバー）」と呼びます。11・22・33は特別な「マスターナンバー」としてそのまま扱います。</p>
+  <p>例）1995年8月21日 → 1+9+9+5+8+2+1 = 35 → 3+5 = <b>8</b></p>
+</div>
+
+<script>
+  function parse(id) {
+    const v = document.getElementById(id).value;
+    if (!v) return null;
+    const [y, m, d] = v.split("-").map(Number);
+    return { y, m, d };
+  }
+
+  document.getElementById("go1").onclick = () => {
+    const p = parse("me");
+    if (!p) return alert("生年月日を入力してください");
+    localStorage.setItem("myBirth", document.getElementById("me").value);
+    const n = lifePath(p.y, p.m, p.d);
+    const info = NUMEROLOGY[n];
+    const z = zodiacOf(p.m, p.d);
+    document.getElementById("res1").innerHTML = `
+      <div class="fade-in">
+        <div class="big-num">${n}</div>
+        <p class="center" style="margin:4px 0"><b>「${info.title}」</b>　<span class="tag">${z.sym} ${z.name}</span></p>
+        <p style="color:var(--gold)">${info.key}</p>
+        <p>${info.text}</p>
+        <p>💗 <b>恋愛傾向</b>：${info.love}</p>
+        ${Fortune.shareButtons(`私の誕生数は「${n}」${info.title}タイプでした🔢 ${info.key} #数秘術`, "numerology.html")}
+      </div>
+      ${Fortune.affiliateBox("general")}
+      <p class="center"><a class="btn secondary" href="horoscope.html#${z.id}">${z.name}の今日の運勢を見る →</a></p>`;
+  };
+
+  document.getElementById("go2").onclick = () => {
+    const a = parse("a"), b = parse("b");
+    if (!a || !b) return alert("2人の生年月日を入力してください");
+    const na = lifePath(a.y, a.m, a.d), nb = lifePath(b.y, b.m, b.d);
+    const score = compatScore(na, nb);
+    const t = COMPAT_TEXT.find((c) => score >= c.min);
+    const za = zodiacOf(a.m, a.d), zb = zodiacOf(b.m, b.d);
+    const elBonus = za.el === zb.el ? "同じエレメント同士で、感覚が自然と合う二人です。" : "";
+    document.getElementById("res2").innerHTML = `
+      <div class="fade-in">
+        <p class="center">${za.sym} 誕生数${na}　×　${zb.sym} 誕生数${nb}</p>
+        <div class="big-num">${score}<span style="font-size:1.5rem">%</span></div>
+        <div class="meter"><div style="width:${score}%"></div></div>
+        <p class="center"><b>${t.title}</b></p>
+        <p>${t.text}${elBonus}</p>
+        <p>💡 あなた（${NUMEROLOGY[na].title}）は${NUMEROLOGY[na].key.split("・")[0]}、お相手（${NUMEROLOGY[nb].title}）は${NUMEROLOGY[nb].key.split("・")[0]}が持ち味。お互いの良さを認め合うことで関係がより深まります。</p>
+        ${Fortune.shareButtons(`気になるあの人との相性は${score}%でした💞「${t.title}」 #相性占い`, "numerology.html#compat")}
+      </div>
+      ${Fortune.affiliateBox("love")}`;
+  };
+
+  const saved = localStorage.getItem("myBirth");
+  if (saved) { document.getElementById("me").value = saved; document.getElementById("a").value = saved; }
+</script>

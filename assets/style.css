@@ -1,0 +1,172 @@
+:root {
+  --bg: #14112b;
+  --bg2: #1f1a42;
+  --card: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #ece8ff;
+  --muted: #a9a3c9;
+  --gold: #e8c77a;
+  --pink: #f29bc4;
+  --accent: #9b8cff;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+  color: var(--text);
+  background: radial-gradient(1200px 600px at 50% -200px, #3a2d7a 0%, transparent 70%), var(--bg);
+  line-height: 1.8;
+  min-height: 100vh;
+}
+
+a { color: var(--gold); }
+
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+header.site {
+  border-bottom: 1px solid var(--line);
+  background: rgba(20, 17, 43, 0.8);
+  backdrop-filter: blur(6px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+.logo { font-weight: 700; color: var(--gold); text-decoration: none; font-size: 1.1rem; letter-spacing: 0.05em; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; padding: 4px 10px; border-radius: 999px; }
+.nav a.active, .nav a:hover { color: var(--text); background: var(--card); }
+
+main { padding: 24px 0 48px; }
+
+h1 { font-size: 1.6rem; margin: 8px 0 4px; line-height: 1.4; }
+h2 { font-size: 1.2rem; margin: 32px 0 12px; color: var(--gold); }
+.lead { color: var(--muted); margin-top: 0; }
+.date { color: var(--pink); font-size: 0.9rem; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+.menu-card { display: block; text-decoration: none; color: var(--text); transition: transform 0.15s, border-color 0.15s; }
+.menu-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+.menu-card .icon { font-size: 2rem; }
+.menu-card strong { display: block; margin-top: 4px; }
+.menu-card span { color: var(--muted); font-size: 0.85rem; }
+
+.btn {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--accent), var(--pink));
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn.secondary { background: var(--card); border: 1px solid var(--line); }
+.center { text-align: center; }
+
+label { display: block; font-size: 0.9rem; color: var(--muted); margin: 12px 0 4px; }
+input, select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 1rem;
+}
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+
+/* 星座ランキング */
+.rank-list { list-style: none; padding: 0; margin: 0; }
+.rank-list li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.rank-list li:last-child { border-bottom: 0; }
+.rank-no { width: 2.2em; text-align: center; font-weight: 700; color: var(--muted); }
+.rank-list li:nth-child(1) .rank-no { color: var(--gold); font-size: 1.2rem; }
+.rank-list li:nth-child(2) .rank-no, .rank-list li:nth-child(3) .rank-no { color: var(--pink); }
+.rank-sign { font-size: 1.5rem; }
+.rank-name { flex: 1; }
+.rank-stars { color: var(--gold); font-size: 0.85rem; }
+
+.sign-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sign-pick button {
+  background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 8px 4px; cursor: pointer; font-size: 0.8rem;
+}
+.sign-pick button span { display: block; font-size: 1.4rem; }
+.sign-pick button.sel { border-color: var(--gold); background: rgba(232, 199, 122, 0.15); }
+
+.scores { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 12px 0; }
+.scores dt { color: var(--muted); }
+.scores dd { margin: 0; color: var(--gold); }
+
+.lucky { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.lucky span { background: var(--bg2); border-radius: 999px; padding: 4px 12px; font-size: 0.85rem; }
+
+/* タロット */
+.tarot-table { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+.tarot-card {
+  width: 120px; height: 200px; perspective: 800px; cursor: pointer; border: 0; padding: 0; background: none;
+}
+.tarot-inner { position: relative; width: 100%; height: 100%; transition: transform 0.7s; transform-style: preserve-3d; }
+.tarot-card.flipped .tarot-inner { transform: rotateY(180deg); }
+.tarot-face {
+  position: absolute; inset: 0; backface-visibility: hidden; border-radius: 12px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; border: 2px solid var(--gold); padding: 8px; text-align: center; color: var(--text);
+}
+.tarot-back { background: repeating-linear-gradient(45deg, #2c2462 0 10px, #241d52 10px 20px); font-size: 2rem; color: var(--gold); }
+.tarot-front { background: linear-gradient(180deg, #2d2563, #191440); transform: rotateY(180deg); }
+.tarot-front .sym { font-size: 2.6rem; }
+.tarot-front .nm { font-size: 0.85rem; margin-top: 6px; }
+.tarot-front.reversed .sym { transform: rotate(180deg); }
+.pos-label { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 4px; }
+.tarot-slot { display: flex; flex-direction: column; align-items: center; }
+.tag { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; background: var(--bg2); color: var(--pink); margin-left: 6px; vertical-align: middle; }
+
+.big-num { font-size: 4rem; font-weight: 700; color: var(--gold); line-height: 1; text-align: center; }
+.meter { height: 10px; background: var(--bg2); border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+.meter > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--pink)); }
+
+/* シェア */
+.share { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.share-label { color: var(--muted); font-size: 0.85rem; }
+.btn-share { text-decoration: none; color: #fff; font-size: 0.85rem; padding: 6px 14px; border-radius: 999px; font-weight: 700; }
+.btn-share.x { background: #000; border: 1px solid #444; }
+.btn-share.threads { background: #222; border: 1px solid #555; }
+.btn-share.line { background: #06c755; }
+
+/* アフィリエイト */
+.aff { border: 1px solid var(--gold); background: rgba(232, 199, 122, 0.07); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0; }
+.aff-label { font-size: 0.7rem; color: var(--muted); border: 1px solid var(--line); padding: 0 6px; border-radius: 4px; }
+.aff-title { font-weight: 700; margin: 6px 0 0; }
+.aff-text { color: var(--muted); font-size: 0.9rem; margin: 4px 0 12px; }
+.aff-cta { width: 100%; }
+
+/* 広告 */
+.ad-slot { margin: 24px 0; min-height: 0; }
+.ad-placeholder { border: 2px dashed var(--line); color: var(--muted); text-align: center; padding: 40px 0; border-radius: 12px; font-size: 0.85rem; }
+
+footer.site { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; padding: 24px 0; text-align: center; }
+footer.site a { color: var(--muted); margin: 0 8px; }
+
+.hidden { display: none !important; }
+.fade-in { animation: fade 0.6s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.prose p { margin: 0 0 1em; }
+.prose h2 { margin-top: 28px; }

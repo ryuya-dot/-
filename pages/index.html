@@ -1,0 +1,35 @@
+title: 星読みの小部屋｜無料で当たる占い（12星座ランキング・タロット・数秘術）
+desc: 毎日更新の12星座占いランキング、ワンオラクル＆3枚引きタロット、生年月日でわかる数秘術と相性診断。すべて無料・登録不要。
+out: index.html
+scripts: data-horoscope.js
+---
+<p class="date" id="today"></p>
+<h1>今日のあなたに、星からのメッセージを。</h1>
+<p class="lead">毎日更新の星座ランキングから本格タロットまで、すべて無料・登録不要。</p>
+
+<div class="card fade-in">
+  <h2 style="margin-top:0">🏆 今日の1位は…</h2>
+  <div id="top3"></div>
+  <p class="center" style="margin-bottom:0"><a class="btn" href="horoscope.html">12星座ランキングを全部見る</a></p>
+</div>
+
+<div class="ad-slot" data-slot="top"></div>
+
+<h2>占いメニュー</h2>
+<div class="grid">
+  <a class="card menu-card" href="horoscope.html"><div class="icon">♈</div><strong>12星座占い</strong><span>今日・明日の運勢ランキング</span></a>
+  <a class="card menu-card" href="tarot.html"><div class="icon">🃏</div><strong>タロット占い</strong><span>1枚引き／過去・現在・未来</span></a>
+  <a class="card menu-card" href="numerology.html"><div class="icon">🔢</div><strong>数秘術</strong><span>生年月日で本質がわかる</span></a>
+  <a class="card menu-card" href="numerology.html#compat"><div class="icon">💞</div><strong>相性診断</strong><span>あの人との相性は何％？</span></a>
+</div>
+
+<div class="ad-slot" data-slot="bottom"></div>
+
+<script>
+  document.getElementById("today").textContent = Fortune.todayLabel();
+  const order = dailyRanking(Fortune.todayKey()).slice(0, 3);
+  document.getElementById("top3").innerHTML =
+    '<ol class="rank-list">' +
+    order.map((z, i) => `<li onclick="location.href='horoscope.html#${z.id}'"><span class="rank-no">${i + 1}</span><span class="rank-sign">${z.sym}</span><span class="rank-name">${z.name}</span></li>`).join("") +
+    "</ol>";
+</script>

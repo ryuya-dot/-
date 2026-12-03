@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>無料タロット占い（1枚引き・過去現在未来）｜星読みの小部屋</title>
+<meta name="description" content="大アルカナ22枚で占う無料タロット。今日の運勢がわかるワンオラクルと、過去・現在・未来を読み解く3枚引きスプレッド。恋愛・仕事の悩みに。">
+<meta property="og:title" content="無料タロット占い（1枚引き・過去現在未来）｜星読みの小部屋">
+<meta property="og:description" content="大アルカナ22枚で占う無料タロット。今日の運勢がわかるワンオラクルと、過去・現在・未来を読み解く3枚引きスプレッド。恋愛・仕事の悩みに。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/data-tarot.js"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">🔮 <span data-site-name></span></a>
+  <nav class="nav">
+    <a href="horoscope.html">星座占い</a>
+    <a href="tarot.html">タロット</a>
+    <a href="numerology.html">数秘術・相性</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+<h1>タロット占い</h1>
+<p class="lead">心の中で悩みを思い浮かべながら、カードを引いてください。</p>
+
+<div class="card">
+  <label for="theme">占いたいテーマ</label>
+  <select id="theme">
+    <option value="general">総合運・今日のメッセージ</option>
+    <option value="love">恋愛・人間関係</option>
+    <option value="work">仕事・学業</option>
+    <option value="money">お金</option>
+  </select>
+  <label>占い方</label>
+  <div class="row">
+    <button class="btn" id="mode1">1枚引き</button>
+    <button class="btn secondary" id="mode3">過去・現在・未来</button>
+  </div>
+</div>
+
+<div class="tarot-table" id="table"></div>
+<p class="center" id="hint">カードをタップしてめくってください</p>
+
+<div id="result"></div>
+
+<div class="ad-slot" data-slot="bottom"></div>
+
+<h2>タロット占いとは</h2>
+<div class="prose">
+  <p>タロットは78枚のカードを使う占いで、中でも「大アルカナ」と呼ばれる22枚は人生の大きなテーマを象徴しています。カードの向きが正しい「正位置」と逆さまの「逆位置」で意味が変わり、今のあなたに必要なメッセージを伝えてくれます。</p>
+  <p>同じ質問を何度も占うより、出たカードの意味をじっくり考えることが大切です。</p>
+</div>
+
+<script>
+  let mode = 1;
+  let drawn = [];
+  let flipped = 0;
+  const POS3 = ["過去", "現在", "未来"];
+
+  function deal() {
+    const r = Math.random;
+    drawn = Fortune.shuffle(TAROT, r).slice(0, mode).map((c) => ({ ...c, reversed: r() < 0.35 }));
+    flipped = 0;
+    document.getElementById("result").innerHTML = "";
+    document.getElementById("hint").classList.remove("hidden");
+    document.getElementById("table").innerHTML = drawn
+      .map(
+        (c, i) => `
+      <div class="tarot-slot">
+        <button class="tarot-card" data-i="${i}" aria-label="カードをめくる">
+          <div class="tarot-inner">
+            <div class="tarot-face tarot-back">✦</div>
+            <div class="tarot-face tarot-front ${c.reversed ? "reversed" : ""}">
+              <div class="sym">${c.sym}</div><div class="nm">${c.name}</div>
+            </div>
+          </div>
+        </button>
+        ${mode === 3 ? `<div class="pos-label">${POS3[i]}</div>` : ""}
+      </div>`
+      )
+      .join("");
+    document.querySelectorAll(".tarot-card").forEach((b) => (b.onclick = () => flip(b)));
+  }
+
+  function flip(b) {
+    if (b.classList.contains("flipped")) return;
+    b.classList.add("flipped");
+    if (++flipped === drawn.length) setTimeout(showResult, 700);
+  }
+
+  function showResult() {
+    document.getElementById("hint").classList.add("hidden");
+    const theme = document.getElementById("theme").value;
+    const items = drawn
+      .map((c, i) => {
+        const pos = c.reversed ? "逆位置" : "正位置";
+        return `<div class="card fade-in">
+          <p style="margin:0">${mode === 3 ? `<b>${POS3[i]}</b>　` : ""}${c.sym} <b>${c.name}</b><span class="tag">${pos}</span></p>
+          <p style="color:var(--gold);margin:4px 0">${c.reversed ? c.rev : c.up}</p>
+          <p style="margin:0">${c.reversed ? c.revText : c.upText}</p>
+        </div>`;
+      })
+      .join("");
+    const main = drawn[drawn.length - 1];
+    const shareText =
+      mode === 1
+        ? `タロットで「${main.name}（${main.reversed ? "逆" : "正"}位置）」を引きました🃏 ${main.reversed ? main.rev : main.up} #タロット占い`
+        : `過去・現在・未来のタロット結果🃏 ${drawn.map((c) => c.name).join(" → ")} #タロット占い`;
+    document.getElementById("result").innerHTML = `
+      <h2>占い結果</h2>${items}
+      ${Fortune.shareButtons(shareText, "tarot.html")}
+      ${Fortune.affiliateBox(theme)}
+      <p class="center"><button class="btn secondary" onclick="deal()">もう一度占う</button></p>`;
+    document.getElementById("result").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById("mode1").className = m === 1 ? "btn" : "btn secondary";
+    document.getElementById("mode3").className = m === 3 ? "btn" : "btn secondary";
+    deal();
+  }
+  document.getElementById("mode1").onclick = () => setMode(1);
+  document.getElementById("mode3").onclick = () => setMode(3);
+  deal();
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="index.html">トップ</a><a href="privacy.html">プライバシーポリシー・運営者情報</a></p>
+  <p>占い結果はエンターテインメントとしてお楽しみください。<br>&copy; <span id="year"></span> <span data-site-name></span></p>
+</div></footer>
+</body>
+</html>

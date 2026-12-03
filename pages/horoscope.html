@@ -1,0 +1,96 @@
+title: 今日の12星座占いランキング｜星読みの小部屋
+desc: 毎日更新！今日と明日の12星座運勢ランキング。総合運・恋愛運・仕事運・金運とラッキーカラー、ラッキーアイテムを無料でチェック。
+out: horoscope.html
+scripts: data-horoscope.js
+---
+<h1>12星座占いランキング</h1>
+<p class="lead">毎日0時（日本時間）更新。星座をタップすると詳しい運勢が見られます。</p>
+
+<div class="row" style="margin:16px 0">
+  <button class="btn" id="tab-today">今日</button>
+  <button class="btn secondary" id="tab-tomorrow">明日</button>
+</div>
+
+<p class="date" id="date-label"></p>
+<div class="card"><ol class="rank-list" id="ranking"></ol></div>
+
+<div class="ad-slot" data-slot="top"></div>
+
+<h2 id="detail-title">あなたの星座を選んでください</h2>
+<div class="sign-pick" id="pick"></div>
+<div id="detail"></div>
+
+<div class="ad-slot" data-slot="bottom"></div>
+
+<script>
+  let offset = 0;
+  let current = null;
+
+  function dateKey() { return Fortune.todayKey(offset); }
+
+  function renderRanking() {
+    const [y, m, d] = dateKey().split("-").map(Number);
+    document.getElementById("date-label").textContent = `${y}年${m}月${d}日の運勢ランキング`;
+    document.getElementById("ranking").innerHTML = dailyRanking(dateKey())
+      .map((z, i) => {
+        const rd = dailyReading(z, dateKey());
+        return `<li data-id="${z.id}"><span class="rank-no">${i + 1}</span><span class="rank-sign">${z.sym}</span><span class="rank-name">${z.name}</span><span class="rank-stars">${Fortune.stars(rd.total)}</span></li>`;
+      })
+      .join("");
+    document.querySelectorAll("#ranking li").forEach((li) => (li.onclick = () => select(li.dataset.id, true)));
+  }
+
+  function renderPicker() {
+    document.getElementById("pick").innerHTML = ZODIAC.map(
+      (z) => `<button data-id="${z.id}" class="${current === z.id ? "sel" : ""}"><span>${z.sym}</span>${z.name}</button>`
+    ).join("");
+    document.querySelectorAll("#pick button").forEach((b) => (b.onclick = () => select(b.dataset.id, false)));
+  }
+
+  function select(id, scroll) {
+    current = id;
+    localStorage.setItem("mySign", id);
+    history.replaceState(null, "", "#" + id);
+    renderPicker();
+    const z = ZODIAC.find((s) => s.id === id);
+    const r = dailyReading(z, dateKey());
+    const when = offset ? "明日" : "今日";
+    document.getElementById("detail-title").textContent = `${z.sym} ${z.name}の${when}の運勢`;
+    const shareText = `${when}の${z.name}は12星座中${r.rank}位！ラッキーカラーは${r.color}🔮 #星座占い #今日の運勢`;
+    document.getElementById("detail").innerHTML = `
+      <div class="card fade-in">
+        <p style="margin:0">${z.range}　<span class="tag">${r.rank}位 / 12</span></p>
+        <dl class="scores">
+          <dt>総合運</dt><dd>${Fortune.stars(r.total)}</dd>
+          <dt>恋愛運</dt><dd>${Fortune.stars(r.love)}</dd>
+          <dt>仕事運</dt><dd>${Fortune.stars(r.work)}</dd>
+          <dt>金運</dt><dd>${Fortune.stars(r.money)}</dd>
+        </dl>
+        <p>${r.message}</p>
+        <p>💗 <b>恋愛</b>：${r.loveText}<br>💼 <b>仕事</b>：${r.workText}<br>💰 <b>お金</b>：${r.moneyText}</p>
+        <div class="lucky">
+          <span>🎨 ${r.color}</span><span>🎁 ${r.item}</span><span>🔢 ${r.number}</span>
+        </div>
+        ${Fortune.shareButtons(shareText, "horoscope.html#" + z.id)}
+      </div>
+      ${Fortune.affiliateBox(r.love <= 3 ? "love" : "general")}
+      <p class="center"><a class="btn secondary" href="tarot.html">タロットでもっと詳しく占う →</a></p>`;
+    if (scroll) document.getElementById("detail-title").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function setTab(o) {
+    offset = o;
+    document.getElementById("tab-today").className = o ? "btn secondary" : "btn";
+    document.getElementById("tab-tomorrow").className = o ? "btn" : "btn secondary";
+    renderRanking();
+    if (current) select(current, false);
+  }
+
+  document.getElementById("tab-today").onclick = () => setTab(0);
+  document.getElementById("tab-tomorrow").onclick = () => setTab(1);
+
+  renderRanking();
+  renderPicker();
+  const initial = location.hash.slice(1) || localStorage.getItem("mySign");
+  if (ZODIAC.some((z) => z.id === initial)) select(initial, !!location.hash);
+</script>
