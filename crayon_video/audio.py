@@ -109,6 +109,12 @@ def kokoro_normalize(text):
             9: "ここのか", 10: "とおか", 14: "じゅうよっか", 20: "はつか", 24: "にじゅうよっか"}
     t = re.sub(r"(月)(\d{1,2})日",
                lambda m: m.group(1) + days.get(int(m.group(2)), m.group(2) + "にち"), t)
+    # "2万3849" was read "に よろず…", "2万人" "に ばんにん": write such numbers out in full digits
+    t = re.sub(r"(?<![\d.．億])(\d{1,4})万(\d{1,4})(?![\d万])", lambda m: str(int(m.group(1)) * 10000 + int(m.group(2))), t)
+    t = re.sub(r"(\d)万人", r"\1万にん", t)
+    t = re.sub(r"(?<![\d.．億])([1-9])万", lambda m: ["", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち",
+                                                    "きゅう"][int(m.group(1))] + "まん", t)  # "2万" -> に よろず
+    t = t.replace("ATM", "エーティーエム")
     digits = ["ゼロ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"]
     t = re.sub(r"(\d+)[.．](\d+)", lambda m: m.group(1) + "てん" + "".join(digits[int(d)] for d in m.group(2)), t)
     for a_, b_ in (("%", "パーセント"), ("％", "パーセント"), ("$", "ドル"), ("＝", "イコール"), ("=", "イコール"),

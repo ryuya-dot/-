@@ -211,7 +211,8 @@ def L_counter(b, start, end, label, unit="", prefix="", icon_=None, color="red",
         ih, nw = b.h * 0.62, b.w * 0.62
     if not icon_:
         num, nw = (b.cx, b.cy + 40), b.w * 0.95
-    longest = f"{prefix}{crayon.jp_number(end) if jp else f'{end:,.{decimals}f}'}{unit}"
+    big = max(start, end)  # a falling counter starts with the widest number
+    longest = f"{prefix}{crayon.jp_number(big) if jp else f'{big:,.{decimals}f}'}{unit}"
     size = fit(longest, nw, 230)
     first = [T(lab[0], lab[1], label, fit(label, b.w * 0.9, 84), "black")]
     if icon_:
