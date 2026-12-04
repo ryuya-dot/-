@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="google-site-verification" content="HLnWpJHIAFNxmXaUss-exoX6UPS7iSgAkhCmbdildZg" />
+<title>投稿文メーカー｜星読みの小部屋</title>
+<meta name="description" content="運営用ページ">
+<meta property="og:title" content="投稿文メーカー｜星読みの小部屋">
+<meta property="og:description" content="運営用ページ">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ryuya-dot.github.io/hoshiyomi/assets/ogp.png">
+<meta property="og:url" content="https://ryuya-dot.github.io/hoshiyomi/post.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/js/config.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/data-horoscope.js"></script>
+<script src="assets/js/data-tarot.js"></script>
+<script src="assets/js/data-noir.js"></script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">🔮 <span data-site-name></span></a>
+  <nav class="nav">
+    <a href="horoscope.html">星座占い</a>
+    <a href="tarot.html">タロット</a>
+    <a href="numerology.html">数秘術・相性</a>
+  </nav>
+</div></header>
+<main><div class="wrap">
+<h1>🐈‍⬛ ノワールの投稿文</h1>
+<p class="lead">運営用のページです（検索には出ません）。コピーしてThreadsに貼るだけ。<br>リンクは本文に入れず、<b>自分の投稿への返信</b>として付けると表示が伸びにくくなりません。</p>
+
+<label for="day">日付</label>
+<div class="row">
+  <button class="btn" id="d0">今日</button>
+  <button class="btn secondary" id="d1">明日</button>
+  <button class="btn secondary" id="d2">あさって</button>
+</div>
+
+<div id="out"></div>
+
+<script>
+  let offset = 0;
+
+  function block(title, text, note) {
+    const id = "t" + Math.random().toString(36).slice(2);
+    return `<div class="card">
+      <p style="margin:0 0 8px"><b>${title}</b> <span class="tag">${[...text].length}文字</span>${note ? `<br><small style="color:var(--muted)">${note}</small>` : ""}</p>
+      <textarea id="${id}" rows="${text.split("\n").length + 1}" style="width:100%;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:0.95rem;line-height:1.6">${Fortune.esc(text)}</textarea>
+      <p class="center" style="margin:8px 0 0"><button class="btn" onclick="copyText('${id}', this)">コピー</button></p>
+    </div>`;
+  }
+
+  async function copyText(id, btn) {
+    const el = document.getElementById(id);
+    try { await navigator.clipboard.writeText(el.value); }
+    catch (e) { el.select(); document.execCommand("copy"); }
+    const t = btn.textContent;
+    btn.textContent = "コピーしました ✓";
+    setTimeout(() => (btn.textContent = t), 1500);
+  }
+
+  function render() {
+    const key = Fortune.todayKey(offset);
+    const m = Noir.morning(key), n = Noir.night(key);
+    document.getElementById("out").innerHTML = `
+      <h2>☀️ 朝の投稿（7〜8時ごろ）</h2>
+      ${block("① 本文", m.post)}
+      ${block("② 自分の投稿に返信", m.reply, "本文を投稿したあと、その投稿に返信として付ける")}
+      <h2>🌙 夜の投稿（21〜22時ごろ）</h2>
+      ${block("① 本文", n.post)}
+      ${block("② 自分の投稿に返信", n.reply, "本文を投稿したあと、その投稿に返信として付ける")}`;
+    ["d0", "d1", "d2"].forEach((id, i) => (document.getElementById(id).className = i === offset ? "btn" : "btn secondary"));
+  }
+
+  ["d0", "d1", "d2"].forEach((id, i) => (document.getElementById(id).onclick = () => { offset = i; render(); }));
+  render();
+</script>
+</div></main>
+<footer class="site"><div class="wrap">
+  <p><a href="index.html">トップ</a><a href="privacy.html">プライバシーポリシー・運営者情報</a></p>
+  <p>占い結果はエンターテインメントとしてお楽しみください。<br>&copy; <span id="year"></span> <span data-site-name></span></p>
+</div></footer>
+</body>
+</html>

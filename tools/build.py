@@ -1,4 +1,4 @@
-# pages/*.html（ヘッダ: title/desc/out/scripts）に共通ヘッダー・フッターを付けてルートに出力する
+# pages/*.html（ヘッダ: title/desc/out/scripts/noindex）に共通ヘッダー・フッターを付けてルートに出力する
 # 使い方: python3 tools/build.py pages/*.html
 import sys
 SITE_URL = "https://ryuya-dot.github.io/hoshiyomi/"  # 公開URL（OGP画像の絶対URLに使用）
@@ -7,7 +7,7 @@ HEAD = '''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="google-site-verification" content="HLnWpJHIAFNxmXaUss-exoX6UPS7iSgAkhCmbdildZg" />
+{robots}<meta name="google-site-verification" content="HLnWpJHIAFNxmXaUss-exoX6UPS7iSgAkhCmbdildZg" />
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
@@ -48,6 +48,6 @@ for src in sys.argv[1:]:
     meta, body = t.split("\n---\n", 1)
     kv = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.strip().splitlines())}
     scripts = "\n".join(f'<script src="assets/js/{s}"></script>' for s in kv.get("scripts","").split() if s)
-    out = HEAD.format(title=kv["title"], desc=kv["desc"], scripts=scripts, site=SITE_URL, out=("" if kv["out"]=="index.html" else kv["out"])) + body.strip("\n") + FOOT
+    out = HEAD.format(title=kv["title"], desc=kv["desc"], scripts=scripts, site=SITE_URL, robots=('<meta name="robots" content="noindex, nofollow">\n' if kv.get("noindex") else ""), out=("" if kv["out"]=="index.html" else kv["out"])) + body.strip("\n") + FOOT
     pathlib.Path(kv["out"]).write_text(out)
     print("wrote", kv["out"])
