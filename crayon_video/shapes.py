@@ -441,3 +441,24 @@ def one_yen(cx, cy, r):
     parts += [Stroke(ellipse(cx, cy, r * 0.8, seed=72), (180, 180, 186), 5)]
     parts.append(Text(cx, cy + r * 0.05, "1", int(r * 1.3), "gray"))
     return parts
+
+
+def postage_stamp(cx, cy, h, label="1セント"):
+    """A small paper stamp with perforated edges, a pink face and a tiny ship."""
+    w = h * 0.8
+    parts = rect(cx - w / 2, cy - h / 2, w, h, "black", "white", 7)
+    r = w * 0.045
+    n_x, n_y = 7, 9
+    for i in range(n_x):  # perforation bites (top and bottom)
+        x = cx - w / 2 + w * (i + 0.5) / n_x
+        parts += circle(x, cy - h / 2, r, "gray", "white", 3, seed=200 + i)
+        parts += circle(x, cy + h / 2, r, "gray", "white", 3, seed=220 + i)
+    for j in range(n_y):
+        y = cy - h / 2 + h * (j + 0.5) / n_y
+        parts += circle(cx - w / 2, y, r, "gray", "white", 3, seed=240 + j)
+        parts += circle(cx + w / 2, y, r, "gray", "white", 3, seed=260 + j)
+    iw, ih = w * 0.76, h * 0.8
+    parts += rect(cx - iw / 2, cy - ih / 2, iw, ih, "red", "pink", 6)
+    parts += ship(cx + 8 * h / 900, cy + ih * 0.05, h / 900)
+    parts.append(Text(cx, cy + ih * 0.36, label, int(min(ih * 0.13, iw * 0.9 / max(len(label), 1) * 1.1)), "black"))
+    return parts

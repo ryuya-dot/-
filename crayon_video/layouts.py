@@ -129,6 +129,8 @@ def icon(spec, cx, cy, h):
         return [Text(cx, cy, "？", int(h), kw.get("color", "red"))]
     if name == "burst":
         return sh.burst(cx, cy, h / 2)
+    if name == "postage_stamp":
+        return sh.postage_stamp(cx, cy, h, kw.get("label", "1セント"))
     if name == "text":
         return [Text(cx, cy, kw["text"], int(h * kw.get("scale", 0.5)), kw.get("color", "black"))]
     raise ValueError(f"unknown icon {name}")
